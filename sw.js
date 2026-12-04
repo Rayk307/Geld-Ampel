@@ -1,6 +1,6 @@
 // Geld-Ampel: hält die App offline verfügbar.
 // Bei einer neuen Version die Nummer in CACHE erhöhen.
-const CACHE = 'geld-ampel-v2';
+const CACHE = 'geld-ampel-v3';
 const ASSETS = [
   './',
   './index.html',
@@ -26,24 +26,41 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Erst aus dem Speicher antworten (schnell, auch offline), im Hintergrund die neue Version holen.
+// Die App-Seite selbst: mit Internet immer frisch laden (so kommt eine neue Version sofort an),
+// ohne Internet oder bei sehr langsamem Netz die gespeicherte Version nehmen.
+// Alles andere (Icons, Schrift): erst aus dem Speicher, im Hintergrund auffrischen.
+function store(req, res) {
+  if (res && res.ok) {
+    const copy = res.clone();
+    return caches.open(CACHE).then((c) => c.put(req, copy)).then(() => res, () => res);
+  }
+  return res;
+}
+
+function offline() {
+  return new Response('Offline', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+}
+
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
-  const network = fetch(req)
-    .then((res) => {
-      if (res && res.ok) {
-        const copy = res.clone();
-        return caches.open(CACHE).then((c) => c.put(req, copy)).then(() => res, () => res);
-      }
-      return res;
-    })
-    .catch(() => null);
+
+  if (req.mode === 'navigate') {
+    const network = fetch(req, { cache: 'no-store' }).then((res) => store(req, res));
+    const slow = new Promise((resolve) => setTimeout(resolve, 4000));
+    const cached = () => caches.match(req, { ignoreSearch: true }).then((hit) => hit || caches.match('./index.html'));
+    event.waitUntil(network.catch(() => undefined));
+    event.respondWith(
+      Promise.race([network.then((res) => (res && res.ok ? res : null), () => null), slow.then(() => null)])
+        .then((res) => res || cached().then((hit) => hit || network.catch(() => null)))
+        .then((res) => res || offline())
+    );
+    return;
+  }
+
+  const network = fetch(req).then((res) => store(req, res)).catch(() => null);
   event.waitUntil(network.then(() => undefined));
   event.respondWith(
-    caches.match(req, { ignoreSearch: true }).then((hit) =>
-      hit || network.then((res) => res || (req.mode === 'navigate' ? caches.match('./index.html') : null))
-        .then((res) => res || new Response('Offline', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } }))
-    )
+    caches.match(req, { ignoreSearch: true }).then((hit) => hit || network.then((res) => res || offline()))
   );
 });
