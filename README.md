@@ -4,10 +4,11 @@ Eine kleine Web-App für Menschen mit rechtlicher Betreuung. Eine Ampel zeigt, o
 
 ## So funktioniert es
 
-- **Plan:** Einnahmen minus feste Ausgaben minus Einkaufs-Geld pro Woche ergibt das Spar-Geld des Monats.
-- **Anfragen:** Jede Geld-Anfrage wird eingetragen und vom Spar-Geld abgezogen. Schon beim Eintippen zeigt die App, welche Farbe die Ampel danach hat.
-- **Ampel:** Gelb, wenn nur noch 50 % oder weniger übrig sind. Rot ab 25 % Rest. Die Grenzen lassen sich unter „Mehr“ ändern.
-- **Einkaufs-Geld:** Standardmäßig zählt die App, wie oft der Auszahl-Tag im Monat vorkommt (4- oder 5-mal). Im Plan kann man auf „immer 4-mal“ oder den Durchschnitt umstellen.
+- **Spar-Geld:** Man trägt nur ein, wie viel Spar-Geld es im Monat gibt. Der Rest ist schon verplant. Eine Änderung gilt ab dem aktuellen Monat.
+- **Scheine statt Zahlen:** Beträge werden mit Scheinen zu 5, 10, 20, 50 und 100 € zusammengetippt. Ein Tipp auf einen gewählten Schein nimmt ihn wieder weg.
+- **Anfragen:** Jede Anfrage wird vom Spar-Geld des Monats abgezogen. Schon vor dem Speichern zeigt die App, welche Farbe die Ampel danach hat. „Wofür“ wählt man mit Bild-Knöpfen.
+- **Mail an die Betreuung:** Ist in den Einstellungen eine E-Mail-Adresse eingetragen, öffnet sich bei jeder Anfrage das Mail-Programm mit fertiger Mail: Betrag, wofür, was danach noch übrig ist. Man tippt nur noch auf Senden.
+- **Ampel:** Gelb, wenn nur noch 50 % oder weniger übrig sind. Rot ab 25 % Rest. Die Grenzen lassen sich in den Einstellungen ändern.
 - Leichte Sprache, große Schrift zum Einschalten, Knopf zum Vorlesen.
 
 ## Auf dem Handy installieren
@@ -23,7 +24,7 @@ Die Adresse funktioniert erst, wenn die App online gestellt ist (siehe unten).
 
 ## Datenschutz
 
-Alle Daten bleiben nur auf dem jeweiligen Handy, im Speicher des Browsers. Es gibt keinen Server und kein Konto. Unter „Mehr“ und „Daten sichern“ lässt sich eine Sicherung speichern oder kopieren und später wieder laden.
+Alle Daten bleiben nur auf dem jeweiligen Handy, im Speicher des Browsers. Es gibt keinen Server und kein Konto. Die App selbst verschickt nichts: Die Mail an die Betreuung schreibt sie nur vor, gesendet wird sie vom eigenen Mail-Programm. Unter „Einstellungen“ und „Daten sichern“ lässt sich eine Sicherung speichern oder kopieren und später wieder laden.
 
 ## Online stellen (einmal einrichten)
 
@@ -45,7 +46,7 @@ Wichtig: Mit einem kostenlosen GitHub-Konto geht das nur, wenn das Repo öffentl
 
 Die Tests prüfen:
 
-- die Rechenlogik: Ampel-Grenzen, Auszahl-Tage, Spar-Geld, welcher Plan in welchem Monat gilt, Beträge eintippen
+- die Rechenlogik: Ampel-Grenzen, Spar-Geld pro Monat, Scheine zusammenzählen, die Mail an die Betreuung, das Laden von Sicherungen und alten Daten
 - die Dateien zum Installieren und für den Offline-Betrieb: Gibt es alle Dateien? Sind alle Pfade relativ? Haben die Icons die richtige Größe?
 
 Sie laufen bei jeder Änderung automatisch auf GitHub. Selbst starten geht mit `npm test`. Dafür braucht man nur Node.js ab Version 18, sonst nichts.

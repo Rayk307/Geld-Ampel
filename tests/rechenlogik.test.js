@@ -15,15 +15,15 @@ const path = require('node:path');
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const block = html.match(/\/\*CORE-START\*\/([\s\S]*?)\/\*CORE-END\*\//);
 if (!block) throw new Error('In index.html fehlen die Marken /*CORE-START*/ und /*CORE-END*/.');
-const names = [...block[1].matchAll(/^function\s+(\w+)/gm)].map((m) => m[1]);
+const names = [...block[1].matchAll(/^(?:function|const)\s+(\w+)/gm)].map((m) => m[1]);
 const {
-  pad2, todayISO, keyOf, shiftKey, payoutDays, weekCount, sumC, planFor, calc, requestedIn, lightFor, parseMoney,
+  NOTES, pad2, todayISO, keyOf, shiftKey, planFor, saveFor, requestedIn, lightFor,
+  euro, notesFor, validMail, mailLink, uid, blank, normalize,
 } = new Function(`${block[1]}\nreturn { ${names.join(', ')} };`)();
 
 const cent = (euro) => Math.round(euro * 100);
-// So zeigt die App Beträge an (in den Eingabe-Feldern und als Summe).
-const NUM = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const EUR = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' });
+// Beträge zeigt die App mit geschütztem Leerzeichen vor dem €-Zeichen. Für die Tests reicht ein normales.
+const text = (s) => String(s).replace(/ /g, ' ');
 const RANG = { go: 0, wait: 1, stop: 2 };
 
 // Feste Zufallszahlen: Ein Fehler lässt sich so jederzeit genau wiederholen.
@@ -61,7 +61,7 @@ describe('Ampel', () => {
     assert.equal(L.rest, -1);
   });
 
-  test('rot mit Grund „kein Spar-Geld“, wenn der Plan nichts übrig lässt', () => {
+  test('rot mit Grund „kein Spar-Geld“, wenn das Spar-Geld 0 € ist', () => {
     for (const spar of [0, cent(-50)]) {
       const L = lightFor(spar, 0, 50, 25);
       assert.equal(L.k, 'stop');
@@ -69,7 +69,7 @@ describe('Ampel', () => {
     }
   });
 
-  test('eigene Grenzen aus „Mehr“ werden beachtet', () => {
+  test('eigene Grenzen aus den Einstellungen werden beachtet', () => {
     // Gelb bei 60 %, Rot bei 20 % Rest: bei 150 € gelb ab 60 € angefragt, rot ab 120 €.
     assert.equal(farbe(59.99, 60, 20), 'go');
     assert.equal(farbe(60, 60, 20), 'wait');
@@ -82,20 +82,17 @@ describe('Ampel', () => {
     assert.equal(farbe(150, 50, 0), 'stop');
   });
 
-  test('Hinweis „Noch … €, dann wird die Ampel …“ stimmt bei den Beispiel-Zahlen', () => {
-    // Beispiel-Daten der App: 65,50 € angefragt, noch 84,50 € übrig, 9,50 € bis gelb.
-    const gruen = lightFor(SPAR, cent(65.5), 50, 25);
+  test('Betrag bis zur nächsten Farbe (wird vorgelesen)', () => {
+    const gruen = lightFor(SPAR, cent(65), 50, 25);
     assert.equal(gruen.k, 'go');
-    assert.equal(gruen.rest, cent(84.5));
-    assert.equal(gruen.toNext, cent(9.5));
-    // 10 € mehr: gelb, noch 74,50 € übrig, 37 € bis rot.
-    const gelb = lightFor(SPAR, cent(75.5), 50, 25);
+    assert.equal(gruen.rest, cent(85));
+    assert.equal(gruen.toNext, cent(10));
+    const gelb = lightFor(SPAR, cent(75), 50, 25);
     assert.equal(gelb.k, 'wait');
-    assert.equal(gelb.rest, cent(74.5));
-    assert.equal(gelb.toNext, cent(37));
+    assert.equal(gelb.toNext, cent(37.5));
   });
 
-  test('Hinweis-Betrag ist genau der Betrag, ab dem die Farbe wechselt', () => {
+  test('der Betrag bis zur nächsten Farbe stimmt immer auf den Cent', () => {
     const rnd = zufall(42);
     for (let i = 0; i < 20000; i++) {
       const spar = 1 + rnd(200000);
@@ -128,120 +125,245 @@ describe('Ampel', () => {
   });
 });
 
-describe('Auszahl-Tage für das Einkaufs-Geld', () => {
-  test('Dezember 2026 hat 4 Montage, November 2026 hat 5', () => {
-    assert.equal(payoutDays('2026-12', 1), 4);
-    assert.equal(payoutDays('2026-11', 1), 5);
-  });
-
-  test('Februar: jeder Wochentag 4-mal, im Schaltjahr einer 5-mal', () => {
-    for (let tag = 0; tag < 7; tag++) assert.equal(payoutDays('2026-02', tag), 4);
-    // Der 1. Februar 2028 ist ein Dienstag, der Monat hat 29 Tage.
-    assert.equal(payoutDays('2028-02', 2), 5);
-    assert.equal(payoutDays('2028-02', 3), 4);
-  });
-
-  test('stimmt mit Abzählen im Kalender überein (2000 bis 2040, jeder Wochentag)', () => {
-    for (let jahr = 2000; jahr <= 2040; jahr++) {
-      for (let monat = 1; monat <= 12; monat++) {
-        const tage = new Date(jahr, monat, 0).getDate();
-        for (let wochentag = 0; wochentag < 7; wochentag++) {
-          let gezaehlt = 0;
-          for (let t = 1; t <= tage; t++) if (new Date(jahr, monat - 1, t).getDay() === wochentag) gezaehlt++;
-          assert.equal(payoutDays(`${jahr}-${pad2(monat)}`, wochentag), gezaehlt, `${monat}/${jahr}, Wochentag ${wochentag}`);
-        }
-      }
-    }
-  });
-
-  test('Einstellung „So wird gerechnet“', () => {
-    assert.equal(weekCount({ mode: 'real', weekday: 1 }, '2026-11'), 5);
-    assert.equal(weekCount({ mode: 'four', weekday: 1 }, '2026-11'), 4);
-    assert.equal(weekCount({ mode: 'avg', weekday: 1 }, '2026-11'), 52 / 12);
-  });
-});
-
 describe('Spar-Geld im Monat', () => {
-  // Der Beispiel-Plan aus der App.
-  const plan = (mode) => ({
-    from: '2026-12',
-    incomes: [{ name: 'Rente', cents: 72000 }, { name: 'Werkstatt-Lohn', cents: 23000 }],
-    expenses: [
-      { name: 'Miete', cents: 42000 }, { name: 'Strom', cents: 4800 }, { name: 'Handy', cents: 1700 },
-      { name: 'Versicherung', cents: 1500 }, { name: 'Bus-Ticket', cents: 4000 },
-    ],
-    weekly: { cents: 6500, weekday: 1, mode },
+  const alt = { from: '2026-10', cents: cent(150) };
+  const neu = { from: '2026-12', cents: cent(200) };
+
+  test('das Spar-Geld des Monats', () => {
+    assert.equal(saveFor([alt, neu], '2026-11'), cent(150));
+    assert.equal(saveFor([alt, neu], '2026-12'), cent(200));
   });
 
-  test('Beispiel-Plan: 950 € − 540 € − 4 × 65 € = 150 € im Dezember 2026', () => {
-    assert.deepEqual(calc(plan('real'), '2026-12'), { inc: 95000, exp: 54000, wk: 26000, weeks: 4, save: 15000 });
+  test('ohne Spar-Geld: nichts', () => {
+    assert.equal(saveFor([], '2026-12'), null);
+    assert.equal(planFor([], '2026-12'), null);
   });
 
-  test('Monat mit 5 Auszahl-Tagen: 65 € weniger Spar-Geld', () => {
-    assert.deepEqual(calc(plan('real'), '2026-11'), { inc: 95000, exp: 54000, wk: 32500, weeks: 5, save: 8500 });
-  });
-
-  test('„Immer 4-mal“: jeden Monat gleich viel Spar-Geld', () => {
-    assert.equal(calc(plan('four'), '2026-11').save, 15000);
-    assert.equal(calc(plan('four'), '2026-12').save, 15000);
-  });
-
-  test('„Durchschnitt 4,33-mal“ wird auf ganze Cent gerundet', () => {
-    const c = calc(plan('avg'), '2026-11');
-    assert.equal(c.wk, 28167); // 65 € × 52 ÷ 12 = 281,666… € → 281,67 €
-    assert.equal(c.save, 95000 - 54000 - 28167);
-  });
-
-  test('ohne Plan gibt es keine Rechnung', () => {
-    assert.equal(calc(null, '2026-12'), null);
-  });
-
-  test('Zeilen ohne Betrag zählen als 0', () => {
-    assert.equal(sumC([{ cents: 100 }, {}, { cents: 0 }, { cents: 250 }]), 350);
-    assert.equal(sumC([]), 0);
-  });
-});
-
-describe('Welcher Plan in welchem Monat gilt', () => {
-  const alt = { from: '2026-10' };
-  const neu = { from: '2026-12' };
-
-  test('Änderung gilt ab ihrem Monat, frühere Monate behalten den alten Plan', () => {
+  test('Änderung gilt ab ihrem Monat, frühere Monate behalten den alten Betrag', () => {
     assert.equal(planFor([alt, neu], '2026-10'), alt);
     assert.equal(planFor([alt, neu], '2026-11'), alt);
     assert.equal(planFor([alt, neu], '2026-12'), neu);
     assert.equal(planFor([alt, neu], '2027-06'), neu);
   });
 
-  test('vor dem ersten Plan gilt der erste Plan', () => {
+  test('vor dem ersten Eintrag gilt der erste Betrag', () => {
     assert.equal(planFor([alt, neu], '2025-01'), alt);
   });
 
-  test('die Reihenfolge der Pläne in den Daten ist egal', () => {
+  test('die Reihenfolge in den Daten ist egal', () => {
     assert.equal(planFor([neu, alt], '2026-11'), alt);
     assert.equal(planFor([neu, alt], '2026-12'), neu);
-  });
-
-  test('ohne Plan: nichts', () => {
-    assert.equal(planFor([], '2026-12'), null);
   });
 });
 
 describe('Anfragen im Monat', () => {
   const anfragen = [
     { id: 'a', date: '2026-11-30', cents: 6000 },
-    { id: 'b', date: '2026-12-01', cents: 2200 },
-    { id: 'c', date: '2026-12-31', cents: 1850 },
+    { id: 'b', date: '2026-12-01', cents: 2000 },
+    { id: 'c', date: '2026-12-31', cents: 1500 },
     { id: 'd', date: '2027-01-01', cents: 2500 },
   ];
 
   test('nur Anfragen aus diesem Monat zählen', () => {
-    assert.equal(requestedIn(anfragen, '2026-12'), 4050);
+    assert.equal(requestedIn(anfragen, '2026-12'), 3500);
     assert.equal(requestedIn(anfragen, '2026-06'), 0);
   });
 
   test('beim Ändern einer Anfrage zählt ihr alter Betrag nicht mit', () => {
-    assert.equal(requestedIn(anfragen, '2026-12', 'b'), 1850);
+    assert.equal(requestedIn(anfragen, '2026-12', 'b'), 1500);
+  });
+});
+
+describe('Scheine', () => {
+  test('es gibt Scheine zu 100, 50, 20, 10 und 5 €', () => {
+    assert.deepEqual(NOTES, [10000, 5000, 2000, 1000, 500]);
+  });
+
+  test('ein Betrag wird in Scheine zerlegt', () => {
+    assert.deepEqual(notesFor(cent(25)), { notes: [2000, 500], rest: 0 });
+    assert.deepEqual(notesFor(cent(150)), { notes: [10000, 5000], rest: 0 });
+    assert.deepEqual(notesFor(cent(185)), { notes: [10000, 5000, 2000, 1000, 500], rest: 0 });
+    assert.deepEqual(notesFor(cent(40)), { notes: [2000, 2000], rest: 0 });
+  });
+
+  test('ohne Betrag: keine Scheine', () => {
+    for (const c of [0, -500, undefined, null]) assert.deepEqual(notesFor(c), { notes: [], rest: 0 });
+  });
+
+  test('was nicht in Scheine passt, bleibt als Rest (alte Beträge wie 18,50 €)', () => {
+    assert.deepEqual(notesFor(cent(18.5)), { notes: [1000, 500], rest: 350 });
+    assert.deepEqual(notesFor(cent(3)), { notes: [], rest: 300 });
+  });
+
+  test('jeder 5-€-Betrag geht ohne Rest auf, mit so wenigen Scheinen wie möglich', () => {
+    // Wenigste Scheine durch Ausprobieren aller Möglichkeiten (in 5-€-Schritten gerechnet).
+    const werte = NOTES.map((n) => n / 500);
+    const wenigste = [0];
+    for (let b = 1; b <= 400; b++) wenigste[b] = Math.min(...werte.filter((w) => w <= b).map((w) => wenigste[b - w] + 1));
+    for (let b = 0; b <= 400; b++) {
+      const { notes, rest } = notesFor(b * 500);
+      assert.equal(rest, 0, `${b * 5} €`);
+      assert.equal(notes.reduce((a, n) => a + n, 0), b * 500, `${b * 5} €`);
+      assert.equal(notes.length, wenigste[b], `${b * 5} € mit ${wenigste[b]} Scheinen`);
+    }
+  });
+});
+
+describe('Euro-Beträge anzeigen', () => {
+  test('ganze Euro ohne Komma, sonst mit Cent', () => {
+    assert.equal(text(euro(cent(150))), '150 €');
+    assert.equal(text(euro(cent(84.5))), '84,50 €');
+    assert.equal(text(euro(cent(1234.5))), '1.234,50 €');
+    assert.equal(text(euro(cent(2000))), '2.000 €');
+    assert.equal(text(euro(0)), '0 €');
+    assert.equal(text(euro(undefined)), '0 €');
+  });
+});
+
+describe('E-Mail-Adresse der Betreuung', () => {
+  test('richtige Adressen werden erkannt', () => {
+    for (const m of ['name@beispiel.de', 'max.muster+geld@web.de', ' betreuung@verein-xy.org ', 'a@b.co']) {
+      assert.ok(validMail(m), m);
+    }
+  });
+
+  test('falsche Adressen werden erkannt', () => {
+    for (const m of ['', null, undefined, 'name', 'name@', '@web.de', 'name@web', 'name @web.de', 'na,me@web.de', 'a@b.de;c@d.de', 'name@@web.de']) {
+      assert.ok(!validMail(m), String(m));
+    }
+  });
+});
+
+describe('Mail an die Betreuung', () => {
+  const lies = (link) => {
+    const url = new URL(link);
+    return {
+      an: decodeURIComponent(url.pathname),
+      betreff: text(url.searchParams.get('subject')),
+      zeilen: text(url.searchParams.get('body')).split('\r\n'),
+    };
+  };
+  const anfrage = { to: 'betreuung@beispiel.de', name: 'Max Muster', cents: cent(25), note: 'Kleidung', save: cent(150), rest: cent(60) };
+
+  test('Adresse, Betreff und Text sind fertig geschrieben', () => {
+    const mail = lies(mailLink(anfrage));
+    assert.equal(mail.an, 'betreuung@beispiel.de');
+    assert.equal(mail.betreff, 'Geld-Anfrage von Max Muster: 25 €');
+    assert.deepEqual(mail.zeilen, [
+      'Hallo,',
+      '',
+      'ich möchte bitte 25 € von meinem Spar-Geld haben.',
+      'Wofür: Kleidung',
+      '',
+      'Diesen Monat sind dann noch 60 € von 150 € übrig.',
+      '',
+      'Viele Grüße',
+      'Max Muster',
+    ]);
+  });
+
+  test('ohne Name und ohne „Wofür“ fehlen nur diese Teile', () => {
+    const mail = lies(mailLink({ ...anfrage, name: '', note: '' }));
+    assert.equal(mail.betreff, 'Geld-Anfrage: 25 €');
+    assert.ok(!mail.zeilen.some((z) => z.startsWith('Wofür')));
+    assert.equal(mail.zeilen.at(-1), 'Viele Grüße');
+  });
+
+  test('mehr angefragt als geplant steht in der Mail', () => {
+    const mail = lies(mailLink({ ...anfrage, rest: cent(-10) }));
+    assert.ok(mail.zeilen.includes('Damit habe ich diesen Monat 10 € mehr angefragt als geplant.'));
+  });
+
+  test('genau alles angefragt: „noch 0 € übrig“, nicht „zu viel“', () => {
+    const mail = lies(mailLink({ ...anfrage, rest: 0 }));
+    assert.ok(mail.zeilen.includes('Diesen Monat sind dann noch 0 € von 150 € übrig.'));
+    assert.ok(!mail.zeilen.some((z) => z.includes('mehr angefragt')));
+  });
+
+  test('ohne Spar-Geld steht kein Rest in der Mail', () => {
+    const mail = lies(mailLink({ ...anfrage, save: null, rest: null }));
+    assert.ok(!mail.zeilen.some((z) => z.includes('übrig') || z.includes('geplant')));
+  });
+
+  test('Sonderzeichen stören den Link nicht', () => {
+    const link = mailLink({ ...anfrage, to: 'max+geld@web.de', name: 'Jörg & Co?', note: 'Kino #1 & Essen' });
+    assert.ok(!/\s/.test(link), 'keine Leerzeichen oder Zeilenumbrüche im Link');
+    const mail = lies(link);
+    assert.equal(mail.an, 'max+geld@web.de');
+    assert.equal(mail.betreff, 'Geld-Anfrage von Jörg & Co?: 25 €');
+    assert.ok(mail.zeilen.includes('Wofür: Kino #1 & Essen'));
+  });
+});
+
+describe('Daten und Sicherung', () => {
+  const gut = {
+    v: 2,
+    settings: { yellow: 60, red: 20, big: true, mail: 'betreuung@beispiel.de', name: 'Max Muster' },
+    plans: [{ from: '2026-10', cents: 15000 }, { from: '2026-12', cents: 20000 }],
+    requests: [{ id: 'a1', date: '2026-12-03', cents: 2500, note: 'Kleidung', t: 1796380000000 }],
+  };
+
+  test('eine gute Sicherung kommt genau so wieder heraus', () => {
+    assert.deepEqual(normalize(JSON.parse(JSON.stringify(gut))), gut);
+  });
+
+  test('leerer Anfang', () => {
+    assert.deepEqual(blank(), { v: 2, settings: { yellow: 50, red: 25, big: false, mail: '', name: '' }, plans: [], requests: [] });
+  });
+
+  test('keine Sicherung: Fehler statt kaputter Daten', () => {
+    for (const x of [null, 'Text', 42, {}, { plans: {}, requests: [] }, { plans: [], requests: 'x' }]) {
+      assert.throws(() => normalize(x), String(JSON.stringify(x)));
+    }
+  });
+
+  test('Beispiel-Zahlen aus Version 1 werden verworfen', () => {
+    assert.deepEqual(normalize({ v: 1, demo: true, settings: {}, plans: [{ from: '2026-12' }], requests: [{ id: 'x', date: '2026-12-01', cents: 2200 }] }), blank());
+  });
+
+  test('eigene Daten aus Version 1: Anfragen und Ampel-Grenzen bleiben, das Spar-Geld wird neu eingetragen', () => {
+    const v1 = {
+      v: 1, demo: false, settings: { yellow: 60, red: 30, big: false },
+      plans: [{ from: '2026-12', incomes: [{ cents: 95000 }], expenses: [], weekly: { cents: 6500, weekday: 1, mode: 'real' } }],
+      requests: [{ id: 'r1', date: '2026-12-02', cents: 1850, note: 'Kino mit Freunden', t: 5 }],
+    };
+    const s = normalize(v1);
+    assert.deepEqual(s.plans, []);
+    assert.deepEqual(s.requests, [{ id: 'r1', date: '2026-12-02', cents: 1850, note: 'Kino mit Freunden', t: 5 }]);
+    assert.equal(s.settings.yellow, 60);
+    assert.equal(s.settings.red, 30);
+    assert.equal(s.settings.mail, '');
+  });
+
+  test('falsche Werte werden aufgeräumt', () => {
+    const s = normalize({
+      settings: { yellow: 150, red: 20, mail: '  a@b.de  ', name: 'N'.repeat(99), big: 'ja' },
+      plans: [{ from: '2026-12', cents: 1000 }, { from: '2026-12', cents: 2000 }, { from: 'Dezember', cents: 5 }, { from: '2026-11', cents: -5 }],
+      requests: [
+        { id: 'ok', date: '2026-12-01', cents: 500, note: '  Friseur  ' },
+        { id: 'null', date: '2026-12-01', cents: 0 },
+        { id: 'minus', date: '2026-12-01', cents: -500 },
+        { id: 'datum', date: '1.12.2026', cents: 500 },
+        null,
+      ],
+    });
+    assert.equal(s.settings.yellow, 50, 'Gelb über 99 % geht nicht');
+    assert.equal(s.settings.mail, 'a@b.de');
+    assert.equal(s.settings.name.length, 40);
+    assert.equal(s.settings.big, true);
+    assert.deepEqual(s.plans, [{ from: '2026-11', cents: 0 }, { from: '2026-12', cents: 2000 }], 'pro Monat ein Betrag, nach Monat sortiert');
+    assert.deepEqual(s.requests.map((r) => r.id), ['ok']);
+    assert.equal(s.requests[0].note, 'Friseur');
+  });
+
+  test('Rot muss unter Gelb liegen, sonst gelten 50 % und 25 %', () => {
+    const s = normalize({ settings: { yellow: 30, red: 40 }, plans: [], requests: [] });
+    assert.deepEqual([s.settings.yellow, s.settings.red], [50, 25]);
+  });
+
+  test('neue Kennungen sind verschieden', () => {
+    const ids = new Set(Array.from({ length: 1000 }, uid));
+    assert.equal(ids.size, 1000);
   });
 });
 
@@ -256,6 +378,7 @@ describe('Monate und Datum', () => {
     assert.equal(shiftKey('2026-05', -17), '2024-12');
     assert.equal(shiftKey('2026-05', 24), '2028-05');
     assert.equal(shiftKey('2026-05', 0), '2026-05');
+    assert.equal(pad2(7), '07');
   });
 
   test('„heute“ ist das Datum in Deutschland, nicht in UTC', () => {
@@ -275,36 +398,5 @@ describe('Monate und Datum', () => {
       if (alteZone === undefined) delete process.env.TZ;
       else process.env.TZ = alteZone;
     }
-  });
-});
-
-describe('Beträge eintippen', () => {
-  test('Komma, Punkt und Tausender-Punkt', () => {
-    const faelle = {
-      '12,50': 1250, '12.50': 1250, '12.5': 1250, '1.200': 120000, '1.234,50': 123450, '12.345,60': 1234560,
-      '5': 500, '5,': 500, '0,5': 50, '0,01': 1, '0,29': 29, '4,35': 435, '0': 0,
-    };
-    for (const [text, cents] of Object.entries(faelle)) assert.equal(parseMoney(text), cents, text);
-  });
-
-  test('Leerzeichen und €-Zeichen stören nicht', () => {
-    assert.equal(parseMoney(' 7 € '), 700);
-    assert.equal(parseMoney('7€'), 700);
-    assert.equal(parseMoney('12,50 €'), 1250);
-  });
-
-  test('Ungültiges wird nicht als Betrag genommen', () => {
-    for (const text of ['', '   ', 'abc', '-5', '1,234', ',', '.', '1.2.3', '12,5,0', '5e3', null, undefined]) {
-      assert.equal(parseMoney(text), null, String(text));
-    }
-  });
-
-  test('jeder angezeigte Betrag wird wieder genau so eingelesen', () => {
-    // Im Plan stehen Beträge so in den Feldern („1.234,50“). Beim Ändern liest die App sie wieder ein.
-    const werte = [];
-    for (let c = 0; c <= 200000; c++) werte.push(c);
-    werte.push(1000000, 12345678, 99999999, 100000000);
-    for (const c of werte) assert.equal(parseMoney(NUM.format(c / 100)), c, NUM.format(c / 100));
-    for (const c of [1, 99, 123450, 99999999]) assert.equal(parseMoney(EUR.format(c / 100)), c, EUR.format(c / 100));
   });
 });
