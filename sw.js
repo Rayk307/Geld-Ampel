@@ -1,6 +1,6 @@
 // Geld-Ampel: hält die App offline verfügbar.
 // Bei einer neuen Version die Nummer in CACHE erhöhen.
-const CACHE = 'geld-ampel-v1';
+const CACHE = 'geld-ampel-v2';
 const ASSETS = [
   './',
   './index.html',

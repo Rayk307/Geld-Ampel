@@ -13,12 +13,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Geld-Ampel">
 <style>
-/* VOICE   everyday and calm: Leichte Sprache, one thing per sentence, big targets
-   IDEA    a real German traffic light, and a till receipt for the monthly plan
+/* VOICE   everyday and calm: Leichte Sprache, as few words as possible, big targets
+   IDEA    a real German traffic light; money is put together by tapping banknotes, never typed
    PICTURE the traffic light drawn large, lit by this month's state, in a full-width band of that signal colour
-   COLOUR  white ground, anthracite housing and buttons, the month's signal colour (green, amber, red) as the band
+   COLOUR  white ground, anthracite housing and buttons, the signal colour as the band; banknotes in their own colours
    TYPE    Lexend 700 for status and sums, 400 for text (made for reading ease; plain zeros, no slash)
-   LAYOUT  phone: band with month, light beside status and sum, then button and list; wider: same column centred at 640px */
+   LAYOUT  phone: band with month, light beside status and sum, then one big button and the list; wider: same column centred at 640px */
 @font-face{font-family:"Lexend";src:url(fonts/lexend-latin-400-normal.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:"Lexend";src:url(fonts/lexend-latin-700-normal.woff2) format("woff2");font-weight:700;font-style:normal;font-display:swap}
 :root{color-scheme:light;--bg:#fff;--ink:#15181b;--muted:#59626b;--line:#dde2e6;--surface:#f2f4f5;--surface2:#e3e8eb;--btn:#22272b;--btnInk:#fff;--danger:#b3261e;--go:#1d8348;--wait:#f2b200;--stop:#c62a22;--off:#3a4047;--t1:clamp(2rem,1.4rem + 3vw,2.75rem)}
@@ -33,6 +33,7 @@ body.lock{overflow:hidden}
 h1,h2,h3,p{margin:0}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default;opacity:.35}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .wrap{max-width:640px;margin:0 auto}
@@ -60,16 +61,12 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .amt{font-size:var(--t1);font-weight:700;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}
 .meter{height:12px;border-radius:6px;background:var(--track);overflow:hidden;margin-top:10px}
 .meter i{display:block;height:100%;width:0;background:currentColor;border-radius:6px;transition:width .5s}
-.hint{margin-top:12px;font-weight:700;line-height:1.35}
 .pill{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:22px;border:2px solid var(--rule);background:transparent;color:inherit;font-weight:700;font-size:1rem}
-.info .pill{margin-top:14px}
 @media (max-width:350px){.hero{gap:12px}.light{width:80px}}
 
 .pad{padding:18px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px))}
 .top{padding-top:calc(22px + env(safe-area-inset-top,0px))}
-.note{display:flex;gap:6px 14px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--surface);border-radius:14px;padding:10px 14px;margin-bottom:12px;font-size:1rem}
-.note p{flex:1 1 14em}
-.link{border:0;background:none;padding:0;min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.link{border:0;background:none;padding:0;min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:3px;text-align:left}
 .btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;padding:0 18px;border-radius:16px;border:2px solid transparent;font-weight:700;font-size:1.125rem;line-height:1.2;text-align:center}
 .btn svg{width:26px;height:26px;flex:none}
 .main{background:var(--btn);color:var(--btnInk)}
@@ -80,77 +77,87 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .lh h2{font-size:1.25rem}
 .lh span{color:var(--muted);font-size:.9375rem;white-space:nowrap}
 .list{list-style:none;margin:0;padding:0}
-.row{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;width:100%;min-height:66px;padding:12px 2px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;align-items:center}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:12px;width:100%;min-height:66px;padding:12px 2px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;align-items:center}
+.row .e{grid-row:1 / span 2;font-size:1.5rem;line-height:1}
 .row .n{font-weight:700;overflow-wrap:anywhere}
-.row .d{grid-row:2;color:var(--muted);font-size:.9375rem}
-.row .a{grid-column:2;grid-row:1 / span 2;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.row .d{grid-column:2;grid-row:2;color:var(--muted);font-size:.9375rem}
+.row .a{grid-column:3;grid-row:1 / span 2;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
 .empty{color:var(--muted);padding:14px 2px}
 
-.title{font-size:2rem;font-weight:700;line-height:1.05;letter-spacing:-.01em}
-.lead{margin:10px 0 18px;color:var(--muted)}
+.title{font-size:2rem;font-weight:700;line-height:1.05;letter-spacing:-.01em;margin-bottom:18px}
 .card{background:var(--surface);border-radius:18px;padding:16px;margin-bottom:14px}
 .card h2{font-size:1.25rem;line-height:1.2}
-.card h3{font-size:1rem;margin:18px 0 2px}
 .card p+p{margin-top:8px}
 .sub{color:var(--muted);font-size:.9375rem;margin:2px 0 12px}
-input,select,textarea{width:100%;min-height:52px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);font-size:1.0625rem}
+input,textarea{width:100%;min-height:52px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);font-size:1.0625rem}
 textarea{min-height:120px;resize:vertical}
 input.bad{border-color:var(--danger)}
-select{-webkit-appearance:none;appearance:none;padding-right:40px;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237a838c' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center/18px}
-.pr{display:grid;grid-template-columns:minmax(0,1fr) 6.6em 44px;gap:8px;align-items:center;margin-bottom:8px}
-.pr input{padding-left:10px;padding-right:10px}
-.pr .money input{padding-right:1.8em}
-.money,.pct{position:relative}
-.money input,.pct input{text-align:right;padding-right:2em;font-variant-numeric:tabular-nums}
-.money span,.pct span{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
-.x{width:44px;height:44px;border-radius:50%;border:0;background:var(--surface2);display:grid;place-items:center;padding:0}
-.x svg{width:20px;height:20px}
-.add{min-height:48px;width:100%;border:2px dashed var(--line);border-radius:12px;background:transparent;font-weight:700}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.chip{min-height:44px;padding:0 14px;border-radius:22px;border:2px solid var(--line);background:var(--bg);font-weight:700;font-size:.9375rem}
-.tot{display:flex;justify-content:space-between;gap:12px;margin-top:14px;padding-top:10px;border-top:1px solid var(--line);font-weight:700}
-.tot b,.next b{white-space:nowrap;font-variant-numeric:tabular-nums}
 .fld{display:block;margin-bottom:12px}
 .fld>span{display:block;font-weight:700;font-size:1rem;margin-bottom:6px}
-.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:0 12px}
-.calc{font-size:1rem;color:var(--muted)}
-.bon{background:var(--bg);border:2px dashed var(--line)}
-.rc{margin:10px 0 0}
-.rc div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}
-.rc dd{margin:0;white-space:nowrap;font-variant-numeric:tabular-nums}
-.rc .res{border-bottom:0;border-top:3px double var(--ink);margin-top:4px;padding-top:10px;font-weight:700;font-size:1.25rem}
-.next{list-style:none;margin:0;padding:0}
-.next li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:1rem}
-.next .w{color:var(--muted)}
-.small{color:var(--muted);font-size:.9375rem;margin:4px 2px 0}
+.calc{font-size:1rem;color:var(--muted);margin-top:8px}
+.small{color:var(--muted);font-size:.9375rem}
 .err{color:var(--danger);font-weight:700;font-size:1rem}
 .err:empty{display:none}
-.r2{display:grid;grid-template-columns:minmax(0,1fr) 6.5em;gap:12px;align-items:center}
-.r2>span{margin:0}
 .sw{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:52px;font-weight:700}
 .sw input{-webkit-appearance:none;appearance:none;flex:none;width:62px;min-height:0;height:36px;padding:0;border-radius:18px;border:2px solid var(--line);background:var(--surface2);position:relative;transition:background-color .2s}
 .sw input::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .2s}
 .sw input:checked{background:var(--go);border-color:var(--go)}
 .sw input:checked::after{transform:translateX(26px)}
 .stackb{display:grid;gap:10px}
+.sprow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px}
+.bigv{font-size:2rem;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.sprow .btn{width:auto;min-height:48px;font-size:1rem}
+.step{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;padding:8px 0}
+.step>span{flex:1 1 12em;font-size:1rem}
+.stp{display:flex;align-items:center;gap:6px}
+.stp b{min-width:3.4em;text-align:center;font-variant-numeric:tabular-nums}
+.x{width:44px;height:44px;border-radius:50%;border:0;background:var(--surface2);display:grid;place-items:center;padding:0;font-size:1.5rem;font-weight:700;line-height:1}
 
 .ov{position:fixed;top:0;right:0;bottom:0;left:0;z-index:20;background:rgba(8,10,12,.55);display:flex;align-items:flex-end;justify-content:center}
-.sheet{width:100%;max-width:560px;max-height:94%;overflow:auto;background:var(--bg);color:var(--ink);border-radius:22px 22px 0 0;padding:16px max(16px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:grid;gap:12px}
+.sheet{width:100%;max-width:560px;max-height:94%;overflow:auto;background:var(--bg);color:var(--ink);border-radius:22px 22px 0 0;padding:16px max(16px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:grid;gap:14px}
 .sheet .fld,.sheet .chips{margin:0}
 .sh{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .sh h2{font-size:1.5rem;line-height:1.15}
+.sh h2:focus{outline:none}
 .sh .ib{background:var(--surface)}
-.bigin input{font-size:2rem;font-weight:700;min-height:68px;padding-right:1.5em}
-.bigin span{font-size:1.5rem}
+.total{display:flex;align-items:center;justify-content:center;gap:12px;min-height:56px}
+.tsum{font-size:2.75rem;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.tsum.bump{animation:bump .2s}
+@keyframes bump{50%{transform:scale(1.08)}}
+.total .ib{width:44px;height:44px;background:var(--surface2)}
+.pile{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 10px;padding-top:6px}
+.pile:empty{display:none}
+.mini{position:relative;width:78px;height:40px;padding:0;border:0;border-radius:7px;color:#fff;font-weight:700;font-size:1rem;box-shadow:0 1px 0 rgba(0,0,0,.28);text-shadow:0 1px 1px rgba(0,0,0,.25)}
+.mini i{position:absolute;top:-9px;right:-9px;min-width:26px;height:26px;padding:0 5px;border-radius:13px;background:var(--ink);color:var(--bg);font-style:normal;font-size:.8125rem;line-height:26px;text-shadow:none}
+.mini.rest{background:var(--surface2);color:var(--ink);text-shadow:none}
+.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.bn{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:2/1;min-height:52px;padding:0;border:0;border-radius:10px;color:#fff;overflow:hidden;box-shadow:0 3px 0 rgba(0,0,0,.28);transition:transform .08s,box-shadow .08s}
+.bn::before{content:"";position:absolute;top:5px;right:5px;bottom:5px;left:5px;border:1.5px solid rgba(255,255,255,.42);border-radius:6px}
+.bn::after{content:"";position:absolute;right:-14%;top:50%;width:52%;aspect-ratio:1;transform:translateY(-50%);border-radius:50%;background:rgba(255,255,255,.16)}
+.bn b{position:relative;z-index:1;font-size:1.6rem;line-height:1;text-shadow:0 1px 1px rgba(0,0,0,.25)}
+.bn:active:not(:disabled){transform:translateY(3px);box-shadow:0 0 0 rgba(0,0,0,.28)}
+.c500{background:linear-gradient(135deg,#75827e,#56625e)}
+.c1000{background:linear-gradient(135deg,#d0564a,#a8342b)}
+.c2000{background:linear-gradient(135deg,#4a84d0,#2a5ea8)}
+.c5000{background:linear-gradient(135deg,#f6b45e,#e08a2a);color:#2b1700}
+.c5000 b,.mini.c5000{text-shadow:none}
+.c10000{background:linear-gradient(135deg,#45a06a,#2b7d50)}
+.fl{font-weight:700;font-size:1rem;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:flex;align-items:center;gap:6px;min-height:48px;padding:0 14px;border-radius:24px;border:2px solid var(--line);background:var(--bg);font-weight:700;font-size:.9375rem}
+.chip span{font-size:1.25rem;line-height:1}
+.chip[aria-pressed=true]{background:var(--btn);border-color:var(--btn);color:var(--btnInk)}
 .pv{display:flex;gap:12px;align-items:center;background:var(--surface);border-radius:14px;padding:12px 14px;font-size:1rem}
 .pv .dot{flex:none;width:30px;height:30px;border-radius:50%;background:var(--line)}
 .pv[data-k=go] .dot{background:#22b45a}
 .pv[data-k=wait] .dot{background:#f5b400}
 .pv[data-k=stop] .dot{background:#e5372c}
+.mailto{text-align:center;margin-top:-4px}
+.mailto .link{text-align:center;width:100%}
 @media (min-width:600px){.ov{align-items:center;padding:24px}.sheet{border-radius:22px}}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:30;width:max-content;max-width:calc(100% - 32px);display:flex;align-items:center;gap:8px;padding:8px 8px 8px 16px;border-radius:14px;background:var(--btn);color:var(--btnInk);font-size:1rem;box-shadow:0 6px 18px rgba(0,0,0,.22)}
 .toast button{min-height:44px;padding:0 12px;border:0;background:transparent;color:inherit;font-weight:700;text-decoration:underline}
-.nav{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--bg);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--bg);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
 .nav button{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:62px;border:0;background:none;color:var(--muted);font-weight:700;font-size:.9375rem;padding:0}
 .nav svg{width:26px;height:26px;padding:3px 16px;box-sizing:content-box;border-radius:16px}
 .nav [aria-current=page]{color:var(--ink)}
@@ -168,7 +175,7 @@ select{-webkit-appearance:none;appearance:none;padding-right:40px;background:var
         <h1 id="monthLabel">Geld-Ampel</h1>
         <button class="ib" id="nextM" type="button" aria-label="Nächster Monat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
       </div>
-      <button class="pill today" id="todayBtn" type="button" hidden>Zurück zum aktuellen Monat</button>
+      <button class="pill today" id="todayBtn" type="button" hidden>Zurück zu diesem Monat</button>
       <div class="hero">
         <svg class="light" viewBox="0 0 140 330" role="img" aria-labelledby="lightT">
           <title id="lightT">Ampel</title>
@@ -216,93 +223,40 @@ select{-webkit-appearance:none;appearance:none;padding-right:40px;background:var
             <p class="of" id="restOf"></p>
             <div class="meter" aria-hidden="true"><i id="meter"></i></div>
           </div>
-          <p class="hint" id="hint" hidden></p>
-          <button class="pill" id="setupBtn" type="button" hidden>Plan einrichten</button>
         </div>
       </div>
     </div>
   </div>
   <main class="wrap pad">
-    <div id="notes"></div>
-    <button class="btn main" id="addBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Anfrage eintragen</button>
-    <div class="lh"><h2 id="listTitle">Anfragen</h2><span id="listSum"></span></div>
-    <ul class="list" id="list"></ul>
+    <button class="btn main" id="addBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></svg><span id="addLbl">Geld anfragen</span></button>
+    <div id="listBox">
+      <div class="lh"><h2 id="listTitle">Anfragen</h2><span id="listSum"></span></div>
+      <ul class="list" id="list"></ul>
+    </div>
   </main>
 </section>
 
-<section id="tab-plan" class="tab" hidden>
+<section id="tab-set" class="tab" hidden>
   <div class="wrap pad top">
-    <h1 class="title">Mein Plan</h1>
-    <p class="lead">Hier steht, wie viel Geld jeden Monat kommt und weggeht. Was übrig bleibt, ist das Spar-Geld. Mach den Plan am besten zusammen mit deiner Betreuung.</p>
+    <h1 class="title">Einstellungen</h1>
     <div class="card">
-      <h2>Einnahmen</h2>
-      <p class="sub">Geld, das jeden Monat kommt.</p>
-      <div id="incRows"></div>
-      <button class="add" type="button" data-add="inc">+ Einnahme</button>
-      <div class="chips">
-        <button class="chip" type="button" data-add="inc" data-name="Rente">Rente</button>
-        <button class="chip" type="button" data-add="inc" data-name="Grundsicherung">Grundsicherung</button>
-        <button class="chip" type="button" data-add="inc" data-name="Werkstatt-Lohn">Werkstatt-Lohn</button>
-        <button class="chip" type="button" data-add="inc" data-name="Wohngeld">Wohngeld</button>
-        <button class="chip" type="button" data-add="inc" data-name="Kindergeld">Kindergeld</button>
-      </div>
-      <div class="tot"><span>Zusammen</span><b id="incSum"></b></div>
+      <h2>Spar-Geld im Monat</h2>
+      <div class="sprow"><p class="bigv" id="saveNow"></p><button class="btn ghost" id="saveEdit" type="button">Ändern</button></div>
     </div>
     <div class="card">
-      <h2>Feste Ausgaben</h2>
-      <p class="sub">Geld, das jeden Monat weggeht.</p>
-      <div id="expRows"></div>
-      <button class="add" type="button" data-add="exp">+ Ausgabe</button>
-      <div class="chips">
-        <button class="chip" type="button" data-add="exp" data-name="Miete">Miete</button>
-        <button class="chip" type="button" data-add="exp" data-name="Strom">Strom</button>
-        <button class="chip" type="button" data-add="exp" data-name="Handy">Handy</button>
-        <button class="chip" type="button" data-add="exp" data-name="Internet">Internet</button>
-        <button class="chip" type="button" data-add="exp" data-name="Versicherung">Versicherung</button>
-        <button class="chip" type="button" data-add="exp" data-name="Bus-Ticket">Bus-Ticket</button>
-      </div>
-      <div class="tot"><span>Zusammen</span><b id="expSum"></b></div>
+      <h2>Mail an die Betreuung</h2>
+      <p class="sub">Bei jeder Anfrage schreibt die App eine Mail. Du tippst nur noch auf Senden.</p>
+      <label class="fld"><span>E-Mail der Betreuung</span><input id="mail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="120" placeholder="name@beispiel.de"></label>
+      <p class="err" id="mailErr" role="alert"></p>
+      <label class="fld"><span>Dein Name</span><input id="name" autocomplete="name" maxlength="40" placeholder="Vorname Nachname"></label>
     </div>
     <div class="card">
-      <h2>Einkaufs-Geld</h2>
-      <p class="sub">Geld für Einkäufe. Es kommt jede Woche.</p>
-      <div class="g2">
-        <label class="fld"><span>Betrag pro Woche</span><span class="money"><input id="wkAmt" inputmode="decimal" autocomplete="off" placeholder="0,00"><span>€</span></span></label>
-        <label class="fld"><span>Auszahl-Tag</span><select id="wkDay"><option value="1">Montag</option><option value="2">Dienstag</option><option value="3">Mittwoch</option><option value="4">Donnerstag</option><option value="5">Freitag</option><option value="6">Samstag</option><option value="0">Sonntag</option></select></label>
-      </div>
-      <label class="fld"><span>So wird gerechnet</span><select id="wkMode"><option value="real">Echt: 4- oder 5-mal im Monat</option><option value="four">Immer 4-mal im Monat</option><option value="avg">Durchschnitt: 4,33-mal im Monat</option></select></label>
-      <p class="calc" id="wkLine"></p>
-    </div>
-    <div class="card bon">
-      <h2>Spar-Geld</h2>
-      <dl class="rc">
-        <div><dt>Einnahmen</dt><dd id="bInc"></dd></div>
-        <div><dt>minus feste Ausgaben</dt><dd id="bExp"></dd></div>
-        <div><dt id="bWkL">minus Einkaufs-Geld</dt><dd id="bWk"></dd></div>
-        <div class="res"><dt id="bSaveL">Spar-Geld</dt><dd id="bSave"></dd></div>
-      </dl>
-      <p class="err" id="negNote"></p>
-      <h3>Die nächsten Monate</h3>
-      <ul class="next" id="nextList"></ul>
-    </div>
-    <p class="small">Änderungen gelten ab <span id="planFrom"></span>. Frühere Monate bleiben, wie sie waren.</p>
-  </div>
-</section>
-
-<section id="tab-mehr" class="tab" hidden>
-  <div class="wrap pad top">
-    <h1 class="title">Mehr</h1>
-    <p class="lead">Regeln für die Ampel, Anzeige und Sicherung.</p>
-    <div class="card">
-      <h2>Ampel-Regeln</h2>
-      <p class="sub">Wann die Ampel die Farbe wechselt.</p>
-      <label class="fld r2"><span>Gelb, wenn nur noch so viel übrig ist:</span><span class="pct"><input id="yel" type="number" inputmode="numeric" min="1" max="99" step="1"><span>%</span></span></label>
-      <label class="fld r2"><span>Rot, wenn nur noch so viel übrig ist:</span><span class="pct"><input id="red" type="number" inputmode="numeric" min="0" max="98" step="1"><span>%</span></span></label>
-      <p class="err" id="ruleErr" role="alert"></p>
-      <p class="calc" id="ruleEx"></p>
+      <h2>Ampel</h2>
+      <div class="step"><span>Gelb, wenn noch so viel übrig ist:</span><div class="stp"><button class="x" type="button" data-step="yellow" data-d="-5" aria-label="Gelb: 5 Prozent weniger">−</button><b id="yelV"></b><button class="x" type="button" data-step="yellow" data-d="5" aria-label="Gelb: 5 Prozent mehr">+</button></div></div>
+      <div class="step"><span>Rot, wenn noch so viel übrig ist:</span><div class="stp"><button class="x" type="button" data-step="red" data-d="-5" aria-label="Rot: 5 Prozent weniger">−</button><b id="redV"></b><button class="x" type="button" data-step="red" data-d="5" aria-label="Rot: 5 Prozent mehr">+</button></div></div>
+      <p class="calc" id="ruleEx" aria-live="polite"></p>
     </div>
     <div class="card">
-      <h2>Anzeige</h2>
       <label class="sw"><span>Große Schrift</span><input type="checkbox" id="big"></label>
     </div>
     <div class="card">
@@ -311,13 +265,13 @@ select{-webkit-appearance:none;appearance:none;padding-right:40px;background:var
       <p class="sub" id="instDone" hidden>Die App ist auf diesem Handy installiert.</p>
       <div id="instHow">
         <button class="btn main" id="instBtn" type="button" hidden>Jetzt installieren</button>
-        <p><b>Android:</b> Im Browser oben rechts auf die 3 Punkte tippen. Dann „App installieren“ oder „Zum Startbildschirm hinzufügen“ wählen.</p>
-        <p><b>iPhone:</b> In Safari auf das Teilen-Zeichen tippen. Dann „Zum Home-Bildschirm“ wählen.</p>
+        <p><b>Android:</b> Im Browser oben rechts auf die 3 Punkte tippen. Dann „App installieren“.</p>
+        <p><b>iPhone:</b> In Safari auf das Teilen-Zeichen tippen. Dann „Zum Home-Bildschirm“.</p>
       </div>
     </div>
     <div class="card">
       <h2>Daten sichern</h2>
-      <p class="sub">Alle Daten sind nur auf diesem Handy gespeichert. Niemand sonst kann sie sehen. Mach ab und zu eine Sicherung.</p>
+      <p class="sub">Die Daten sind nur auf diesem Handy. Mach ab und zu eine Sicherung.</p>
       <div class="stackb">
         <button class="btn ghost" id="bkSave" type="button">Sicherung speichern</button>
         <button class="btn ghost" id="bkCopy" type="button">Sicherung kopieren</button>
@@ -328,37 +282,42 @@ select{-webkit-appearance:none;appearance:none;padding-right:40px;background:var
     </div>
     <div class="card">
       <h2>Neu anfangen</h2>
-      <p class="sub">Löscht den Plan und alle Anfragen auf diesem Handy.</p>
+      <p class="sub">Löscht alles auf diesem Handy.</p>
       <button class="btn danger" id="resetBtn" type="button">Alles löschen</button>
     </div>
-    <p class="small">Geld-Ampel, Version 1.0</p>
+    <p class="small">Geld-Ampel, Version 2.0</p>
   </div>
 </section>
 
 <nav class="nav" aria-label="Bereiche">
   <button type="button" data-t="ampel" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="3"/><circle cx="12" cy="7" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="17" r="1.8"/></svg>Ampel</button>
-  <button type="button" data-t="plan" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Plan</button>
-  <button type="button" data-t="mehr" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17.4 7H20M4 17h2.6M11.4 17H20"/><circle cx="15.2" cy="7" r="2.2"/><circle cx="8.8" cy="17" r="2.2"/></svg>Mehr</button>
+  <button type="button" data-t="set" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17.4 7H20M4 17h2.6M11.4 17H20"/><circle cx="15.2" cy="7" r="2.2"/><circle cx="8.8" cy="17" r="2.2"/></svg>Einstellungen</button>
 </nav>
 
-<div class="ov" id="reqOv" hidden>
-  <form class="sheet" id="reqForm" role="dialog" aria-modal="true" aria-labelledby="reqT" novalidate>
-    <div class="sh"><h2 id="reqT">Anfrage eintragen</h2><button class="ib" type="button" data-close aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <label class="fld"><span>Wie viel Geld?</span><span class="money bigin"><input id="rAmt" inputmode="decimal" autocomplete="off" placeholder="0,00" data-focus><span>€</span></span></label>
+<div class="ov" id="moneyOv" hidden>
+  <form class="sheet" id="moneyForm" role="dialog" aria-modal="true" aria-labelledby="mT" novalidate>
+    <div class="sh"><h2 id="mT" tabindex="-1" data-focus>Geld anfragen</h2><button class="ib" type="button" data-close aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="total"><p class="tsum" id="mSum" aria-live="polite"></p><button class="ib" type="button" id="mClear" aria-label="Alle Scheine wegnehmen" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>
+    <div class="pile" id="mPile"></div>
     <div class="pv" id="pv"><span class="dot" aria-hidden="true"></span><p id="pvT" aria-live="polite"></p></div>
-    <label class="fld"><span>Wofür?</span><input id="rNote" maxlength="60" autocomplete="off" placeholder="Zum Beispiel Kleidung"></label>
-    <div class="chips" id="rChips">
-      <button class="chip" type="button">Kleidung</button>
-      <button class="chip" type="button">Freizeit</button>
-      <button class="chip" type="button">Ausflug</button>
-      <button class="chip" type="button">Geschenk</button>
-      <button class="chip" type="button">Friseur</button>
-      <button class="chip" type="button">Haushalt</button>
+    <div class="notes" id="mNotes">
+      <button class="bn c500" type="button" data-c="500" aria-label="5 Euro dazu"><b>5 €</b></button>
+      <button class="bn c1000" type="button" data-c="1000" aria-label="10 Euro dazu"><b>10 €</b></button>
+      <button class="bn c2000" type="button" data-c="2000" aria-label="20 Euro dazu"><b>20 €</b></button>
+      <button class="bn c5000" type="button" data-c="5000" aria-label="50 Euro dazu"><b>50 €</b></button>
+      <button class="bn c10000" type="button" data-c="10000" aria-label="100 Euro dazu"><b>100 €</b></button>
     </div>
-    <label class="fld"><span>Wann?</span><input id="rDate" type="date"></label>
-    <p class="err" id="rErr" role="alert"></p>
-    <button class="btn main" type="submit">Speichern</button>
-    <button class="btn danger" id="rDel" type="button" hidden>Anfrage löschen</button>
+    <div id="mFor">
+      <p class="fl" id="mForL">Wofür?</p>
+      <div class="chips" id="mChips" role="group" aria-labelledby="mForL"></div>
+    </div>
+    <label class="fld" id="mDateF"><span>Datum</span><input id="mDate" type="date"></label>
+    <p class="small" id="mFrom"></p>
+    <p class="err" id="mErr" role="alert"></p>
+    <button class="btn main" type="submit" id="mOk"><svg id="mOkI" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M4 7.5l8 6 8-6"/></svg><span id="mOkL">Anfragen</span></button>
+    <div class="mailto small" id="mMailTo"></div>
+    <button class="btn ghost" id="mMail" type="button" hidden>Mail nochmal schreiben</button>
+    <button class="btn danger" id="mDel" type="button" hidden>Anfrage löschen</button>
   </form>
 </div>
 
@@ -388,276 +347,262 @@ const $=s=>document.querySelector(s);
 const $$=s=>Array.from(document.querySelectorAll(s));
 
 /*CORE-START*/
+const NOTES=[10000,5000,2000,1000,500];
+const EUR0=new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR',minimumFractionDigits:0,maximumFractionDigits:0});
+const EUR2=new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR',minimumFractionDigits:2,maximumFractionDigits:2});
 function pad2(n){return String(n).padStart(2,'0')}
 function todayISO(){const d=new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())}
 function keyOf(iso){return String(iso).slice(0,7)}
 function shiftKey(key,n){const p=key.split('-').map(Number);let y=p[0],m=p[1]+n;y+=Math.floor((m-1)/12);m=((m-1)%12+12)%12+1;return y+'-'+pad2(m)}
-function payoutDays(key,weekday){const p=key.split('-').map(Number),days=new Date(p[0],p[1],0).getDate(),first=new Date(p[0],p[1]-1,1).getDay(),off=(weekday-first+7)%7;return Math.floor((days-1-off)/7)+1}
-function weekCount(w,key){return w.mode==='four'?4:w.mode==='avg'?52/12:payoutDays(key,w.weekday)}
-function sumC(list){return list.reduce((a,x)=>a+(x.cents||0),0)}
 function planFor(plans,key){let best=null,first=null;for(const p of plans){if(!first||p.from<first.from)first=p;if(p.from<=key&&(!best||p.from>best.from))best=p}return best||first}
-function calc(plan,key){if(!plan)return null;const w=plan.weekly,weeks=weekCount(w,key),wk=Math.round((w.cents||0)*weeks),inc=sumC(plan.incomes),exp=sumC(plan.expenses);return{inc,exp,wk,weeks,save:inc-exp-wk}}
+function saveFor(plans,key){const p=planFor(plans,key);return p?p.cents:null}
 function requestedIn(reqs,key,skip){let a=0;for(const r of reqs)if(keyOf(r.date)===key&&r.id!==skip)a+=r.cents;return a}
 function lightFor(save,used,yellow,red){const rest=save-used;if(save<=0)return{k:'stop',why:'none',rest};if(rest<0)return{k:'stop',why:'over',rest};if(rest*100<=red*save)return{k:'stop',why:'low',rest};if(rest*100<=yellow*save)return{k:'wait',rest,toNext:Math.ceil(rest-red*save/100)};return{k:'go',rest,toNext:Math.ceil(rest-yellow*save/100)}}
-function parseMoney(s){s=String(s==null?'':s).replace(/[\s €]/g,'');if(!s)return null;if(s.indexOf(',')>=0)s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');if(!/^\d*\.?\d{0,2}$/.test(s)||s==='.')return null;const v=Math.round(parseFloat(s)*100);return isFinite(v)?v:null}
+function euro(c){c=Math.round(c||0);return(c%100?EUR2:EUR0).format(c/100)}
+function notesFor(c){const notes=[];let rest=Math.max(0,Math.round(c||0));for(const n of NOTES)while(rest>=n){notes.push(n);rest-=n}return{notes,rest}}
+function validMail(s){return/^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[^\s@<>()[\]\\,;:".]{2,}$/.test(String(s==null?'':s).trim())}
+function mailLink(o){
+  const subject='Geld-Anfrage'+(o.name?' von '+o.name:'')+': '+euro(o.cents);
+  const lines=['Hallo,','','ich möchte bitte '+euro(o.cents)+' von meinem Spar-Geld haben.'];
+  if(o.note)lines.push('Wofür: '+o.note);
+  if(o.save!=null&&o.rest!=null)lines.push('',o.rest>=0?'Diesen Monat sind dann noch '+euro(o.rest)+' von '+euro(o.save)+' übrig.':'Damit habe ich diesen Monat '+euro(-o.rest)+' mehr angefragt als geplant.');
+  lines.push('','Viele Grüße');if(o.name)lines.push(o.name);
+  return'mailto:'+encodeURIComponent(String(o.to||'').trim()).replace(/%40/g,'@')+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(lines.join('\r\n'));
+}
+function int(v,min,max,def){v=Math.round(Number(v));return isFinite(v)&&v>=min&&v<=max?v:def}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function blank(){return{v:2,settings:{yellow:50,red:25,big:false,mail:'',name:''},plans:[],requests:[]}}
+function normalize(o){
+  if(!o||typeof o!=='object'||!Array.isArray(o.plans)||!Array.isArray(o.requests))throw new Error('bad');
+  if(o.demo)return blank();
+  const s=o.settings&&typeof o.settings==='object'?o.settings:{},txt=(v,n)=>typeof v==='string'?v.trim().slice(0,n):'';
+  let yellow=int(s.yellow,1,99,50),red=int(s.red,0,98,25);if(red>=yellow){yellow=50;red=25}
+  const plans={};
+  for(const p of o.plans)if(p&&/^\d{4}-\d{2}$/.test(p.from)&&typeof p.cents==='number')plans[p.from]={from:p.from,cents:int(p.cents,0,1e8,0)};
+  return{v:2,settings:{yellow,red,big:!!s.big,mail:txt(s.mail,120),name:txt(s.name,40)},
+    plans:Object.keys(plans).sort().slice(-240).map(k=>plans[k]),
+    requests:o.requests.filter(r=>r&&/^\d{4}-\d{2}-\d{2}$/.test(r.date)).slice(0,5000).map(r=>({id:String(r.id||uid()).slice(0,40),date:r.date,cents:int(r.cents,1,1e8,0),note:txt(r.note,60),t:int(r.t,0,1e15,0)})).filter(r=>r.cents>0)};
+}
 /*CORE-END*/
 
-const NF=new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR'});
-const NUM=new Intl.NumberFormat('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2});
 const MF=new Intl.DateTimeFormat('de-DE',{month:'long',year:'numeric'});
 const MN=new Intl.DateTimeFormat('de-DE',{month:'long'});
 const DF=new Intl.DateTimeFormat('de-DE',{weekday:'long',day:'numeric',month:'long'});
-const eur=c=>NF.format((c||0)/100);
-const num=c=>NUM.format((c||0)/100);
 const d1=key=>{const p=key.split('-').map(Number);return new Date(p[0],p[1]-1,1)};
 const monthLabel=key=>MF.format(d1(key));
 const monthName=key=>MN.format(d1(key));
 const dayLabel=iso=>{const p=iso.split('-').map(Number);return DF.format(new Date(p[0],p[1]-1,p[2]))};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const curKey=()=>keyOf(todayISO());
 const KEY='geld-ampel-v1';
-const WORD={go:'Grün',wait:'Gelb',stop:'Rot',off:'Kein Plan'};
+const MAX=1000000;
+const WORD={go:'Grün',wait:'Gelb',stop:'Rot',off:'Hallo!'};
+const NOW={go:'Du kannst Geld anfragen.',wait:'Frag nur, wenn es wichtig ist.',low:'Diesen Monat kein Geld mehr anfragen.',over:'Du hast mehr angefragt als geplant.',none:'Diesen Monat gibt es kein Spar-Geld.'};
+const PAST={go:'Der Monat ist gut gelaufen.',wait:'Das Spar-Geld hat gereicht.',low:'Das Spar-Geld war fast weg.',over:'Es wurde mehr angefragt als geplant.',none:'In diesem Monat gab es kein Spar-Geld.'};
+const FOR=[['Kleidung','👕'],['Freizeit','🎟️'],['Ausflug','🚌'],['Geschenk','🎁'],['Friseur','✂️'],['Haushalt','🏠']];
+const ICON=Object.fromEntries(FOR);
 const framed=(()=>{try{return window.self!==window.top}catch(e){return true}})();
-let S=null,view=curKey(),seenKey=curKey(),tab='ampel',saveT=0,toastT=0,lastFocus=null,editId=null,installEvt=null,sayText='';
+let S=null,view=curKey(),seenKey=curKey(),tab='ampel',saveT=0,toastT=0,lastFocus=null,installEvt=null,sayText='';
+let M={mode:'req',id:null,notes:[],rest:0,note:'',date:''};
 
-function blank(){return{v:1,demo:false,settings:{yellow:50,red:25,big:false},plans:[],requests:[]}}
-function demoState(){
-  const t=todayISO(),k=keyOf(t),day=Number(t.slice(8,10)),at=n=>k+'-'+pad2(Math.min(n,day));
-  const it=(name,cents)=>({id:uid(),name,cents}),rq=(date,cents,note,i)=>({id:uid(),date,cents,note,t:i});
-  return{v:1,demo:true,settings:{yellow:50,red:25,big:false},
-    plans:[{from:k,incomes:[it('Rente',72000),it('Werkstatt-Lohn',23000)],expenses:[it('Miete',42000),it('Strom',4800),it('Handy',1700),it('Versicherung',1500),it('Bus-Ticket',4000)],weekly:{cents:6500,weekday:1,mode:'real'}}],
-    requests:[rq(shiftKey(k,-1)+'-14',6000,'Winterjacke',1),rq(at(1),2200,'Friseur',2),rq(at(2),1850,'Kino mit Freunden',3),rq(at(3),2500,'Geschenk für Mama',4)]};
-}
-function int(v,min,max,def){v=Math.round(Number(v));return isFinite(v)&&v>=min&&v<=max?v:def}
-function items(a){return Array.isArray(a)?a.filter(x=>x&&typeof x==='object').slice(0,40).map(x=>({id:String(x.id||uid()).slice(0,40),name:String(x.name||'').slice(0,40),cents:int(x.cents,0,1e8,0)})):[]}
-function normalize(o){
-  if(!o||typeof o!=='object'||!Array.isArray(o.plans)||!Array.isArray(o.requests))throw new Error('bad');
-  const s=o.settings||{};let yellow=int(s.yellow,1,99,50),red=int(s.red,0,98,25);if(red>=yellow){yellow=50;red=25}
-  return{v:1,demo:!!o.demo,settings:{yellow,red,big:!!s.big},
-    plans:o.plans.filter(p=>p&&/^\d{4}-\d{2}$/.test(p.from)).slice(0,240).map(p=>{const w=p.weekly||{};return{from:p.from,incomes:items(p.incomes),expenses:items(p.expenses),weekly:{cents:int(w.cents,0,1e8,0),weekday:int(w.weekday,0,6,1),mode:['real','four','avg'].indexOf(w.mode)>=0?w.mode:'real'}}}),
-    requests:o.requests.filter(r=>r&&/^\d{4}-\d{2}-\d{2}$/.test(r.date)).slice(0,5000).map(r=>({id:String(r.id||uid()).slice(0,40),date:r.date,cents:int(r.cents,1,1e8,0),note:String(r.note||'').slice(0,60),t:int(r.t,0,1e15,0)})).filter(r=>r.cents>0)};
-}
 function load(){try{const t=localStorage.getItem(KEY);return t?normalize(JSON.parse(t)):null}catch(e){return null}}
 function saveNow(){clearTimeout(saveT);try{localStorage.setItem(KEY,JSON.stringify(S));$('#storeWarn').hidden=true}catch(e){$('#storeWarn').hidden=false}}
 function saveSoon(){clearTimeout(saveT);saveT=setTimeout(saveNow,300)}
 function applyBig(){document.documentElement.classList.toggle('big',!!S.settings.big)}
-function curPlan(){return planFor(S.plans,curKey())}
-function editPlan(){const k=curKey();let p=curPlan();if(!p){p={from:k,incomes:[],expenses:[],weekly:{cents:0,weekday:1,mode:'real'}};S.plans.push(p)}else if(p.from<k){p=JSON.parse(JSON.stringify(p));p.from=k;S.plans.push(p)}return p}
-function hasPlan(c){return !!(c&&(c.inc||c.exp||c.wk))}
+function curSave(){return saveFor(S.plans,curKey())}
+function setSave(cents){const k=curKey(),p=planFor(S.plans,k);if(p&&p.from<=k&&p.cents===cents)return;if(p&&p.from===k)p.cents=cents;else S.plans.push({from:k,cents})}
 function themeColor(k){const m=$('meta[name=theme-color]');if(!m)return;const v=getComputedStyle(document.documentElement).getPropertyValue(tab==='ampel'&&k?'--'+k:'--bg').trim();if(v)m.setAttribute('content',v)}
-
 function toast(msg,undo){const t=$('#toast'),b=$('#toastBtn');$('#toastMsg').textContent=msg;b.hidden=!undo;b.onclick=()=>{t.hidden=true;if(undo)undo()};t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},undo?7000:3200)}
-function openOv(el){lastFocus=document.activeElement;el.hidden=false;document.body.classList.add('lock');const f=el.querySelector('[data-focus]')||el.querySelector('input,textarea,button');if(f)setTimeout(()=>{try{f.focus()}catch(e){}},40)}
+function openOv(el){lastFocus=document.activeElement;$('#toast').hidden=true;clearTimeout(toastT);el.hidden=false;document.body.classList.add('lock');const f=el.querySelector('[data-focus]')||el.querySelector('input,textarea,button');if(f)setTimeout(()=>{try{f.focus()}catch(e){}},40)}
 function closeOv(el){el.hidden=true;if(!$$('.ov').some(o=>!o.hidden))document.body.classList.remove('lock');if(lastFocus&&document.contains(lastFocus)){try{lastFocus.focus()}catch(e){}}}
 function ask(title,text,ok,onOk){$('#askT').textContent=title;$('#askX').textContent=text;$('#askOk').textContent=ok;$('#askOk').onclick=()=>{closeOv($('#askOv'));onOk()};openOv($('#askOv'))}
-function startOwn(){S=blank();view=curKey();saveNow();applyBig();show('plan')}
+function openMail(url){const a=document.createElement('a');a.href=url;if(framed)a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}
+function refresh(){if(tab==='ampel')renderAmpel();else renderSet()}
 
 function show(t){
   tab=t;
   for(const s of $$('.tab'))s.hidden=s.id!=='tab-'+t;
   for(const b of $$('.nav button'))b.setAttribute('aria-current',b.dataset.t===t?'page':'false');
-  if(t==='ampel')renderAmpel();else{if(t==='plan')renderPlan();else renderMore();themeColor()}
+  if(t==='ampel')renderAmpel();else{renderSet();themeColor()}
   window.scrollTo(0,0);
 }
 
 function renderAmpel(){
-  const now=curKey(),key=view,plan=planFor(S.plans,key),c=calc(plan,key),used=requestedIn(S.requests,key),has=hasPlan(c);
-  const L=has?lightFor(c.save,used,S.settings.yellow,S.settings.red):{k:'off',why:'noplan',rest:0};
+  const now=curKey(),key=view,save=saveFor(S.plans,key),used=requestedIn(S.requests,key),has=save!=null;
+  const L=has?lightFor(save,used,S.settings.yellow,S.settings.red):{k:'off',why:'off',rest:0};
   const tense=key<now?'past':key>now?'future':'now';
   $('#band').dataset.k=L.k;
   for(const g of $$('.lamp'))g.classList.toggle('on',g.dataset.k===L.k);
-  $('#lightT').textContent='Ampel: '+WORD[L.k];
+  $('#lightT').textContent=has?'Ampel: '+WORD[L.k]:'Ampel';
   $('#monthLabel').textContent=monthLabel(key);
   $('#todayBtn').hidden=key===now;
-  let msg;
-  if(L.k==='off')msg='Es gibt noch keinen Plan. Trag zuerst ein, wie viel Geld kommt und weggeht.';
-  else if(tense==='past')msg={go:'Der Monat ist gut gelaufen.',wait:'Es wurde viel Geld angefragt. Es hat aber gereicht.',stop:L.why==='over'?'Es wurde mehr Geld angefragt, als geplant war.':L.why==='none'?'In diesem Monat blieb laut Plan kein Spar-Geld übrig.':'Es wurde fast das ganze Spar-Geld angefragt.'}[L.k];
-  else msg={go:'Alles gut. Du kannst noch Geld anfragen.',wait:'Vorsicht. Du hast schon viel Geld angefragt. Frag nur noch, wenn es wichtig ist.',stop:L.why==='over'?'Stopp. Du hast mehr Geld angefragt, als geplant war.':L.why==='none'?'In diesem Monat bleibt laut Plan kein Spar-Geld übrig.':'Stopp. Diesen Monat bitte kein Geld mehr anfragen.'}[L.k];
+  const msg=has?(tense==='past'?PAST:NOW)[L.k==='stop'?L.why:L.k]:'Wie viel Spar-Geld hast du im Monat?';
   $('#stTitle').textContent=WORD[L.k];
   $('#stMsg').textContent=msg;
   $('#sumBox').hidden=!has;
-  $('#setupBtn').hidden=has;
-  let hint='',sum='';
+  let sum='';
   if(has){
     const none=L.why==='none',over=L.rest<0;
-    $('#restLbl').textContent=none?'Spar-Geld laut Plan':over?'Zu viel angefragt':tense==='past'?'Übrig geblieben':'Noch übrig';
-    $('#restAmt').textContent=eur(none?c.save:Math.abs(L.rest));
-    $('#restOf').textContent=none?'':'von '+eur(c.save)+' Spar-Geld';
-    $('#meter').style.width=(c.save>0?Math.max(0,Math.min(1,L.rest/c.save))*100:0)+'%';
-    sum=$('#restLbl').textContent+': '+$('#restAmt').textContent+'. '+$('#restOf').textContent+'.';
-    if(tense!=='past'){
-      if(L.k==='go')hint='Noch '+eur(L.toNext)+', dann wird die Ampel gelb.';
-      else if(L.k==='wait')hint='Noch '+eur(L.toNext)+', dann wird die Ampel rot.';
-      else if(tense==='now')hint='Am 1. '+monthName(shiftKey(key,1))+' startet die Ampel wieder neu.';
-    }
+    $('#restLbl').textContent=none?'Spar-Geld':over?'Zu viel angefragt':tense==='past'?'Übrig geblieben':'Noch übrig';
+    $('#restAmt').textContent=euro(none?Math.max(0,save):Math.abs(L.rest));
+    $('#restOf').textContent=none?'':'von '+euro(save);
+    $('#meter').style.width=(save>0?Math.max(0,Math.min(1,L.rest/save))*100:0)+'%';
+    sum=[$('#restLbl').textContent+':',$('#restAmt').textContent,$('#restOf').textContent].filter(Boolean).join(' ')+'.';
+    if(tense!=='past'&&L.toNext!=null)sum+=' Noch '+euro(L.toNext)+', dann wird die Ampel '+(L.k==='go'?'gelb':'rot')+'.';
   }
-  $('#hint').textContent=hint;$('#hint').hidden=!hint;
-  sayText=(L.k==='off'?'':'Die Ampel ist '+WORD[L.k].toLowerCase()+'. ')+msg+' '+sum+' '+hint;
-  const notes=[];
-  if(S.demo)notes.push('<div class="note"><p>Das sind Beispiel-Zahlen zum Ausprobieren.</p><button class="link" id="ownBtn" type="button">Eigenen Plan anlegen</button></div>');
-  if(has&&plan.weekly.mode==='real'&&plan.weekly.cents>0&&c.weeks===5)notes.push('<div class="note"><p>Im '+esc(monthName(key))+' gibt es 5-mal Einkaufs-Geld. Deshalb ist weniger Spar-Geld da.</p></div>');
-  $('#notes').innerHTML=notes.join('');
+  sayText=(has?'Die Ampel ist '+WORD[L.k].toLowerCase()+'. ':'')+msg+' '+sum;
+  $('#addLbl').textContent=S.plans.length?'Geld anfragen':'Spar-Geld eintragen';
   const list=S.requests.filter(r=>keyOf(r.date)===key).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(b.t||0)-(a.t||0));
+  $('#listBox').hidden=!S.plans.length&&!list.length;
   $('#listTitle').textContent='Anfragen im '+monthName(key);
-  $('#listSum').textContent=list.length?'Zusammen '+eur(used):'';
-  $('#list').innerHTML=list.length?list.map(r=>'<li><button class="row" type="button" data-id="'+esc(r.id)+'"><span class="n">'+esc(r.note||'Ohne Angabe')+'</span><span class="d">'+esc(dayLabel(r.date))+'</span><span class="a">'+esc(eur(r.cents))+'</span></button></li>').join(''):'<li class="empty">Noch keine Anfragen in diesem Monat.</li>';
+  $('#listSum').textContent=list.length?'Zusammen '+euro(used):'';
+  $('#list').innerHTML=list.length?list.map(r=>'<li><button class="row" type="button" data-id="'+esc(r.id)+'"><span class="e" aria-hidden="true">'+(ICON[r.note]||'💶')+'</span><span class="n">'+esc(r.note||'Geld')+'</span><span class="d">'+esc(dayLabel(r.date))+'</span><span class="a">'+esc(euro(r.cents))+'</span></button></li>').join(''):'<li class="empty">Noch keine Anfragen.</li>';
   themeColor(L.k);
 }
 
-function openReq(id){
-  const r=id?S.requests.find(x=>x.id===id):null;
-  editId=r?r.id:null;
-  $('#reqT').textContent=r?'Anfrage ändern':'Anfrage eintragen';
-  $('#rAmt').value=r?num(r.cents):'';
-  $('#rAmt').classList.remove('bad');
-  $('#rNote').value=r?r.note:'';
-  $('#rDate').value=r?r.date:(view===curKey()?todayISO():view+'-01');
-  $('#rDel').hidden=!r;
-  $('#rErr').textContent='';
-  preview();
-  openOv($('#reqOv'));
+function total(){return M.notes.reduce((a,b)=>a+b,0)+M.rest}
+function openMoney(mode,id){
+  const r=mode==='req'&&id?S.requests.find(x=>x.id===id):null;
+  const n=notesFor(mode==='save'?(curSave()||0):r?r.cents:0);
+  M={mode,id:r?r.id:null,notes:n.notes,rest:n.rest,note:r?r.note:'',date:r?r.date:todayISO()};
+  $('#mErr').textContent='';
+  renderMoney();
+  openOv($('#moneyOv'));
 }
-function preview(){
-  const c=parseMoney($('#rAmt').value),date=$('#rDate').value,box=$('#pv'),out=$('#pvT');
-  if(c==null||c<=0||!/^\d{4}-\d{2}-\d{2}$/.test(date)){box.dataset.k='';out.textContent='Gib ein, wie viel Geld du anfragen willst. Dann siehst du hier, was die Ampel macht.';return}
-  const key=keyOf(date),cc=calc(planFor(S.plans,key),key);
-  if(!hasPlan(cc)){box.dataset.k='';out.textContent='Für diesen Monat gibt es noch keinen Plan.';return}
-  const L=lightFor(cc.save,requestedIn(S.requests,key,editId)+c,S.settings.yellow,S.settings.red);
+function renderMoney(){
+  const req=M.mode==='req',edit=req&&!!M.id,sum=total(),mailOk=validMail(S.settings.mail);
+  $('#mT').textContent=req?(edit?'Anfrage ändern':'Geld anfragen'):'Spar-Geld im Monat';
+  $('#mSum').textContent=euro(sum);
+  $('#mClear').hidden=!sum;
+  const pile=[];
+  for(const n of NOTES){const k=M.notes.filter(x=>x===n).length;if(k)pile.push('<button class="mini c'+n+'" type="button" data-c="'+n+'" aria-label="'+(n/100)+' Euro wegnehmen'+(k>1?', '+k+' Stück da':'')+'">'+euro(n)+(k>1?'<i aria-hidden="true">'+k+'×</i>':'')+'</button>')}
+  if(M.rest)pile.push('<button class="mini rest" type="button" data-rest aria-label="'+esc(euro(M.rest))+' wegnehmen">'+esc(euro(M.rest))+'</button>');
+  $('#mPile').innerHTML=pile.join('');
+  for(const b of $$('#mNotes .bn'))b.disabled=sum+Number(b.dataset.c)>MAX;
+  $('#pv').hidden=!req;
+  if(req)preview(sum);
+  $('#mFor').hidden=!req;
+  for(const c of $$('#mChips .chip'))c.setAttribute('aria-pressed',String(c.dataset.n===M.note));
+  $('#mDateF').hidden=!edit;
+  if(edit&&document.activeElement!==$('#mDate'))$('#mDate').value=M.date;
+  $('#mFrom').hidden=req;
+  $('#mFrom').textContent=req?'':'Gilt ab '+monthLabel(curKey())+'.';
+  $('#mOkL').textContent=req&&!edit?'Anfragen':'Speichern';
+  $('#mOkI').style.display=req&&!edit&&mailOk?'':'none';
+  $('#mMailTo').hidden=!req||edit;
+  $('#mMailTo').innerHTML=mailOk?'Die Mail geht an '+esc(S.settings.mail.trim())+'.':'<button class="link" type="button" id="mSetup">Mail an die Betreuung einrichten</button>';
+  $('#mMail').hidden=!(edit&&mailOk);
+  $('#mDel').hidden=!edit;
+}
+function preview(sum){
+  const box=$('#pv'),out=$('#pvT');box.dataset.k='';
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(M.date)){out.textContent='Bitte ein Datum wählen.';return}
+  const key=keyOf(M.date),save=saveFor(S.plans,key);
+  if(save==null){out.textContent='Trag zuerst dein Spar-Geld ein.';return}
+  if(!sum){out.textContent='Tippe auf die Scheine.';return}
+  const L=lightFor(save,requestedIn(S.requests,key,M.id)+sum,S.settings.yellow,S.settings.red);
   box.dataset.k=L.k;
-  out.textContent=(L.rest>=0?'Danach sind noch '+eur(L.rest)+' übrig.':'Danach sind es '+eur(-L.rest)+' zu viel.')+' Die Ampel ist dann '+WORD[L.k].toLowerCase()+'.';
+  out.textContent=(L.rest>=0?'Danach noch '+euro(L.rest)+' übrig.':'Das sind '+euro(-L.rest)+' zu viel.')+' Ampel: '+WORD[L.k]+'.';
 }
-function saveReq(e){
-  e.preventDefault();
-  const c=parseMoney($('#rAmt').value),date=$('#rDate').value,note=$('#rNote').value.trim().slice(0,60);
-  if(c==null||c<=0){$('#rErr').textContent='Bitte einen Betrag eingeben, zum Beispiel 20,00.';$('#rAmt').classList.add('bad');$('#rAmt').focus();return}
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){$('#rErr').textContent='Bitte ein Datum wählen.';return}
-  const was=editId;
-  if(was){const r=S.requests.find(x=>x.id===was);if(r){r.cents=c;r.date=date;r.note=note}}
-  else S.requests.push({id:uid(),date,cents:c,note,t:Date.now()});
-  view=keyOf(date);saveNow();closeOv($('#reqOv'));renderAmpel();
-  toast(was?'Anfrage geändert.':'Anfrage eingetragen.');
+function linkFor(r){const key=keyOf(r.date),save=saveFor(S.plans,key);return mailLink({to:S.settings.mail,name:S.settings.name,cents:r.cents,note:r.note,save,rest:save==null?null:save-requestedIn(S.requests,key)})}
+function commit(withMail){
+  const sum=total();
+  if(!sum){$('#mErr').textContent='Tippe zuerst auf die Scheine.';return}
+  if(M.mode==='save'){setSave(sum);saveNow();closeOv($('#moneyOv'));view=curKey();refresh();toast('Spar-Geld gespeichert.');return}
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(M.date)){$('#mErr').textContent='Bitte ein Datum wählen.';return}
+  const isNew=!M.id;let r;
+  if(isNew){r={id:uid(),date:M.date,cents:sum,note:M.note,t:Date.now()};S.requests.push(r)}
+  else{r=S.requests.find(x=>x.id===M.id);if(!r)return;r.cents=sum;r.note=M.note;r.date=M.date}
+  view=keyOf(r.date);saveNow();closeOv($('#moneyOv'));
+  if(tab==='ampel')renderAmpel();else show('ampel');
+  if((isNew||withMail)&&validMail(S.settings.mail))openMail(linkFor(r));
+  toast(isNew?'Anfrage eingetragen.':'Anfrage geändert.');
 }
 function delReq(){
-  const i=S.requests.findIndex(x=>x.id===editId);if(i<0)return;
-  const r=S.requests.splice(i,1)[0];saveNow();closeOv($('#reqOv'));renderAmpel();
+  const i=S.requests.findIndex(x=>x.id===M.id);if(i<0)return;
+  const r=S.requests.splice(i,1)[0];saveNow();closeOv($('#moneyOv'));renderAmpel();
   toast('Anfrage gelöscht.',()=>{S.requests.push(r);saveNow();renderAmpel()});
 }
 
-function rowsHTML(list,kind,empty){
-  if(!list.length)return '<p class="empty">'+empty+'</p>';
-  return list.map(x=>'<div class="pr" data-kind="'+kind+'" data-id="'+esc(x.id)+'"><input class="pn" id="n-'+esc(x.id)+'" value="'+esc(x.name)+'" maxlength="40" placeholder="Name" aria-label="Name"><span class="money"><input class="pa" id="a-'+esc(x.id)+'" inputmode="decimal" autocomplete="off" value="'+(x.cents?esc(num(x.cents)):'')+'" placeholder="0,00" aria-label="Betrag für '+esc(x.name||'diese Zeile')+'"><span>€</span></span><button class="x" type="button" data-del aria-label="'+esc(x.name||'Zeile')+' löschen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>').join('');
-}
-function renderPlan(){
-  const p=curPlan()||{incomes:[],expenses:[],weekly:{cents:0,weekday:1,mode:'real'}};
-  $('#incRows').innerHTML=rowsHTML(p.incomes,'inc','Noch keine Einnahmen eingetragen.');
-  $('#expRows').innerHTML=rowsHTML(p.expenses,'exp','Noch keine Ausgaben eingetragen.');
-  if(document.activeElement!==$('#wkAmt')){$('#wkAmt').value=p.weekly.cents?num(p.weekly.cents):'';$('#wkAmt').classList.remove('bad')}
-  $('#wkDay').value=String(p.weekly.weekday);
-  $('#wkMode').value=p.weekly.mode;
-  $('#planFrom').textContent=monthLabel(curKey());
-  planSums();
-}
-function planSums(){
-  const key=curKey(),p=curPlan(),c=calc(p,key)||{inc:0,exp:0,wk:0,weeks:0,save:0},w=p?p.weekly:{cents:0,mode:'real'};
-  const times=w.mode==='avg'?'4,33':String(c.weeks);
-  $('#incSum').textContent=eur(c.inc);
-  $('#expSum').textContent=eur(c.exp);
-  $('#wkLine').textContent=w.cents?'Im '+monthName(key)+': '+times+' × '+eur(w.cents)+' = '+eur(c.wk):'Noch kein Betrag eingetragen.';
-  $('#bInc').textContent=eur(c.inc);
-  $('#bExp').textContent=eur(c.exp);
-  $('#bWkL').textContent='minus Einkaufs-Geld ('+times+'-mal)';
-  $('#bWk').textContent=eur(c.wk);
-  $('#bSaveL').textContent='Spar-Geld im '+monthName(key);
-  $('#bSave').textContent=eur(c.save);
-  $('#negNote').textContent=hasPlan(c)&&c.save<=0?'Es bleibt kein Spar-Geld übrig. Bitte die Zahlen prüfen.':'';
-  $('#nextList').innerHTML=[1,2,3].map(i=>{const k=shiftKey(key,i),n=calc(p,k)||{save:0,weeks:0};return '<li><span>'+esc(monthLabel(k))+'</span><span class="w">'+(w.cents&&w.mode==='real'?n.weeks+'-mal Einkauf':'')+'</span><b>'+esc(eur(n.save))+'</b></li>'}).join('');
-}
-function addRow(kind,name){
-  const p=editPlan(),list=kind==='inc'?p.incomes:p.expenses;if(list.length>=30)return;
-  const it={id:uid(),name,cents:0};list.push(it);saveNow();renderPlan();
-  const f=document.getElementById((name?'a-':'n-')+it.id);if(f)f.focus();
-}
-function delRow(kind,id){
-  const p=editPlan(),list=kind==='inc'?p.incomes:p.expenses,i=list.findIndex(x=>x.id===id);if(i<0)return;
-  const it=list.splice(i,1)[0];saveNow();renderPlan();
-  toast('„'+(it.name||'Zeile')+'“ gelöscht.',()=>{const q=editPlan(),l=kind==='inc'?q.incomes:q.expenses;l.splice(Math.min(i,l.length),0,it);saveNow();renderPlan()});
-}
-
-function ruleEx(){
-  const c=calc(curPlan(),curKey()),s=c&&c.save>0?c.save:15000;
-  $('#ruleEx').textContent='Bei '+eur(s)+' Spar-Geld heißt das: Gelb bei '+eur(Math.floor(s*S.settings.yellow/100))+' oder weniger. Rot bei '+eur(Math.floor(s*S.settings.red/100))+' oder weniger.';
-}
-function setRules(){
-  const y=Number($('#yel').value),r=Number($('#red').value);
-  const ok=$('#yel').value!==''&&$('#red').value!==''&&Number.isInteger(y)&&Number.isInteger(r)&&y>=1&&y<=99&&r>=0&&r<y;
-  $('#ruleErr').textContent=ok?'':'Bitte ganze Zahlen von 0 bis 99 eintragen. Rot muss kleiner sein als Gelb.';
-  if(!ok)return;
-  S.settings.yellow=y;S.settings.red=r;saveSoon();ruleEx();
-}
-function renderMore(){
-  $('#yel').value=S.settings.yellow;$('#red').value=S.settings.red;$('#ruleErr').textContent='';
-  $('#big').checked=!!S.settings.big;ruleEx();
+function renderSet(){
+  const c=curSave();
+  $('#saveNow').textContent=c==null?'Noch nicht eingetragen':euro(c);
+  $('#saveNow').style.fontSize=c==null?'1.125rem':'';
+  $('#saveEdit').textContent=c==null?'Eintragen':'Ändern';
+  if(document.activeElement!==$('#mail'))$('#mail').value=S.settings.mail;
+  if(document.activeElement!==$('#name'))$('#name').value=S.settings.name;
+  mailCheck(true);
+  renderRules();
+  $('#big').checked=!!S.settings.big;
   const standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
   $('#instTest').hidden=!framed;$('#instDone').hidden=framed||!standalone;$('#instHow').hidden=framed||standalone;$('#instBtn').hidden=!installEvt;
   $('#bkSave').hidden=framed;
+}
+function mailCheck(strict){const v=S.settings.mail,bad=!!v&&!validMail(v);if(strict||!bad){$('#mail').classList.toggle('bad',bad);$('#mailErr').textContent=bad?'Bitte so schreiben: name@beispiel.de':''}}
+function renderRules(){
+  const y=S.settings.yellow,r=S.settings.red,c=curSave(),s=c&&c>0?c:15000;
+  $('#yelV').textContent=y+' %';$('#redV').textContent=r+' %';
+  $('[data-step=yellow][data-d="-5"]').disabled=y-5<Math.max(5,r+5);
+  $('[data-step=yellow][data-d="5"]').disabled=y+5>95;
+  $('[data-step=red][data-d="-5"]').disabled=r-5<0;
+  $('[data-step=red][data-d="5"]').disabled=r+5>y-5;
+  $('#ruleEx').textContent='Bei '+euro(s)+': gelb ab '+euro(Math.floor(s*y/100))+' Rest, rot ab '+euro(Math.floor(s*r/100))+' Rest.';
+}
+function stepRule(which,d){
+  const st=S.settings;
+  if(which==='yellow')st.yellow=Math.min(95,Math.max(Math.max(5,st.red+5),st.yellow+d));
+  else st.red=Math.max(0,Math.min(st.yellow-5,st.red+d));
+  saveSoon();renderRules();
 }
 function backupText(){return JSON.stringify(Object.assign({app:'Geld-Ampel',gesichert:todayISO()},S))}
 function importText(text,fromPaste){
   let o;try{o=normalize(JSON.parse(text))}catch(e){const m='Das ist keine gültige Sicherung.';if(fromPaste)$('#pasteErr').textContent=m;else toast(m);return}
   if(fromPaste)closeOv($('#pasteOv'));
-  ask('Sicherung laden?','Die Daten auf diesem Handy werden durch die Sicherung ersetzt.','Ja, Sicherung laden',()=>{S=o;view=curKey();saveNow();applyBig();renderMore();toast('Sicherung geladen.')});
+  ask('Sicherung laden?','Die Daten auf diesem Handy werden durch die Sicherung ersetzt.','Ja, Sicherung laden',()=>{S=o;view=curKey();saveNow();applyBig();refresh();toast('Sicherung geladen.')});
 }
 
+$('#mChips').innerHTML=FOR.map(([n,e])=>'<button class="chip" type="button" data-n="'+n+'" aria-pressed="false"><span aria-hidden="true">'+e+'</span>'+n+'</button>').join('');
 for(const b of $$('.nav button'))b.addEventListener('click',()=>show(b.dataset.t));
 $('#prevM').addEventListener('click',()=>{view=shiftKey(view,-1);renderAmpel()});
 $('#nextM').addEventListener('click',()=>{view=shiftKey(view,1);renderAmpel()});
 $('#todayBtn').addEventListener('click',()=>{view=curKey();renderAmpel()});
-$('#setupBtn').addEventListener('click',()=>show('plan'));
-$('#addBtn').addEventListener('click',()=>openReq(null));
-$('#list').addEventListener('click',e=>{const b=e.target.closest('.row');if(b)openReq(b.dataset.id)});
-$('#notes').addEventListener('click',e=>{if(e.target.closest('#ownBtn'))ask('Eigenen Plan anlegen?','Die Beispiel-Zahlen werden gelöscht. Danach trägst du deinen eigenen Plan ein.','Ja, Beispiel löschen',startOwn)});
+$('#addBtn').addEventListener('click',()=>openMoney(S.plans.length?'req':'save'));
+$('#list').addEventListener('click',e=>{const b=e.target.closest('.row');if(b)openMoney('req',b.dataset.id)});
 $('#sayBtn').hidden=!('speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined');
 $('#sayBtn').addEventListener('click',()=>{try{const s=window.speechSynthesis;s.cancel();const u=new SpeechSynthesisUtterance(sayText.replace(/\s+/g,' ').trim());u.lang='de-DE';u.rate=.92;const v=s.getVoices().find(x=>/^de([-_]|$)/i.test(x.lang));if(v)u.voice=v;s.speak(u)}catch(e){toast('Vorlesen klappt hier leider nicht.')}});
 
-$('#reqForm').addEventListener('submit',saveReq);
-$('#rAmt').addEventListener('input',()=>{$('#rAmt').classList.remove('bad');preview()});
-$('#rDate').addEventListener('input',preview);
-$('#rDate').addEventListener('change',preview);
-$('#rChips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c)$('#rNote').value=c.textContent.trim()});
-$('#rDel').addEventListener('click',delReq);
+$('#mNotes').addEventListener('click',e=>{
+  const b=e.target.closest('.bn');if(!b||b.disabled)return;
+  M.notes.push(Number(b.dataset.c));$('#mErr').textContent='';renderMoney();
+  const t=$('#mSum');t.classList.remove('bump');void t.offsetWidth;t.classList.add('bump');
+});
+$('#mPile').addEventListener('click',e=>{
+  const b=e.target.closest('.mini');if(!b)return;
+  const c=b.dataset.c;
+  if(b.hasAttribute('data-rest'))M.rest=0;else{const i=M.notes.lastIndexOf(Number(c));if(i>=0)M.notes.splice(i,1)}
+  renderMoney();
+  const again=c&&$('#mPile [data-c="'+c+'"]');(again||$('#mT')).focus();
+});
+$('#mClear').addEventListener('click',()=>{M.notes=[];M.rest=0;renderMoney();$('#mT').focus()});
+$('#mChips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;M.note=M.note===c.dataset.n?'':c.dataset.n;renderMoney()});
+$('#mDate').addEventListener('input',()=>{M.date=$('#mDate').value;renderMoney()});
+$('#mDate').addEventListener('change',()=>{M.date=$('#mDate').value;renderMoney()});
+$('#mMailTo').addEventListener('click',e=>{if(e.target.closest('#mSetup')){closeOv($('#moneyOv'));show('set');setTimeout(()=>{try{$('#mail').focus()}catch(err){}},60)}});
+$('#moneyForm').addEventListener('submit',e=>{e.preventDefault();commit(false)});
+$('#mMail').addEventListener('click',()=>commit(true));
+$('#mDel').addEventListener('click',delReq);
 for(const o of $$('.ov'))o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-close]'))closeOv(o)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const o=$$('.ov').reverse().find(x=>!x.hidden);if(o)closeOv(o)}});
 
-const planEl=$('#tab-plan');
-planEl.addEventListener('input',e=>{
-  const t=e.target,row=t.closest('.pr');
-  if(row){
-    const p=editPlan(),list=row.dataset.kind==='inc'?p.incomes:p.expenses,it=list.find(x=>x.id===row.dataset.id);if(!it)return;
-    if(t.classList.contains('pn'))it.name=t.value.slice(0,40);
-    else{const c=parseMoney(t.value);it.cents=c==null?0:c;t.classList.toggle('bad',t.value.trim()!==''&&c==null)}
-    saveSoon();planSums();return;
-  }
-  if(t.id==='wkAmt'){const c=parseMoney(t.value);editPlan().weekly.cents=c==null?0:c;t.classList.toggle('bad',t.value.trim()!==''&&c==null);saveSoon();planSums()}
-});
-planEl.addEventListener('change',e=>{
-  const t=e.target;
-  if(t.classList.contains('pa')||t.id==='wkAmt'){const c=parseMoney(t.value);if(c!=null)t.value=c?num(c):''}
-  if(t.id==='wkDay'){editPlan().weekly.weekday=Number(t.value);saveNow();planSums()}
-  if(t.id==='wkMode'){editPlan().weekly.mode=t.value;saveNow();planSums()}
-});
-planEl.addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.add)addRow(b.dataset.add,b.dataset.name||'');
-  else if(b.hasAttribute('data-del')){const row=b.closest('.pr');if(row)delRow(row.dataset.kind,row.dataset.id)}
-});
-
-$('#yel').addEventListener('input',setRules);
-$('#red').addEventListener('input',setRules);
+$('#saveEdit').addEventListener('click',()=>openMoney('save'));
+$('#mail').addEventListener('input',e=>{S.settings.mail=e.target.value.trim().slice(0,120);saveSoon();mailCheck(false)});
+$('#mail').addEventListener('change',()=>{saveNow();mailCheck(true)});
+$('#name').addEventListener('input',e=>{S.settings.name=e.target.value.trim().slice(0,40);saveSoon()});
+for(const b of $$('[data-step]'))b.addEventListener('click',()=>stepRule(b.dataset.step,Number(b.dataset.d)));
 $('#big').addEventListener('change',e=>{S.settings.big=e.target.checked;applyBig();saveNow()});
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(tab==='mehr')renderMore()});
-window.addEventListener('appinstalled',()=>{installEvt=null;if(tab==='mehr')renderMore();toast('Die App ist jetzt installiert.')});
-$('#instBtn').addEventListener('click',async()=>{if(!installEvt)return;installEvt.prompt();try{await installEvt.userChoice}catch(e){}installEvt=null;renderMore()});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(tab==='set')renderSet()});
+window.addEventListener('appinstalled',()=>{installEvt=null;if(tab==='set')renderSet();toast('Die App ist jetzt installiert.')});
+$('#instBtn').addEventListener('click',async()=>{if(!installEvt)return;installEvt.prompt();try{await installEvt.userChoice}catch(e){}installEvt=null;renderSet()});
 $('#bkSave').addEventListener('click',async()=>{
   const name='geld-ampel-sicherung-'+todayISO()+'.txt',txt=backupText();
   try{const file=new File([txt],name,{type:'text/plain'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Geld-Ampel Sicherung'});toast('Sicherung gespeichert.');return}}catch(e){if(e&&e.name==='AbortError')return}
@@ -668,13 +613,14 @@ $('#bkLoad').addEventListener('click',()=>$('#bkFile').click());
 $('#bkFile').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;try{importText(await f.text(),false)}catch(err){toast('Die Datei konnte nicht gelesen werden.')}});
 $('#bkPaste').addEventListener('click',()=>{$('#pasteIn').value='';$('#pasteErr').textContent='';openOv($('#pasteOv'))});
 $('#pasteOk').addEventListener('click',()=>importText($('#pasteIn').value,true));
-$('#resetBtn').addEventListener('click',()=>ask('Alles löschen?','Der Plan und alle Anfragen sind dann weg. Das kann man nicht rückgängig machen.','Ja, alles löschen',()=>{startOwn();toast('Alles gelöscht.')}));
+$('#resetBtn').addEventListener('click',()=>ask('Alles löschen?','Spar-Geld, Anfragen und Einstellungen sind dann weg. Das kann man nicht rückgängig machen.','Ja, alles löschen',()=>{S=blank();view=curKey();saveNow();applyBig();show('ampel');toast('Alles gelöscht.')}));
 document.addEventListener('visibilitychange',()=>{if(document.hidden){saveNow();return}const k=curKey();if(k!==seenKey){if(view===seenKey)view=k;seenKey=k}if(tab==='ampel')renderAmpel()});
 window.addEventListener('pagehide',saveNow);
+window.addEventListener('storage',e=>{if(e.key!==KEY||!e.newValue)return;try{S=normalize(JSON.parse(e.newValue));applyBig();refresh()}catch(err){}});
 
 function start(data){
   let restored=null;if(data&&data.S){try{restored=normalize(data.S)}catch(e){}}
-  S=restored||load()||demoState();
+  S=restored||load()||blank();
   applyBig();saveNow();show('ampel');
   if(!framed&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
   if(!framed&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
