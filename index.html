@@ -361,12 +361,16 @@ function lightFor(save,used,yellow,red){const rest=save-used;if(save<=0)return{k
 function euro(c){c=Math.round(c||0);return(c%100?EUR2:EUR0).format(c/100)}
 function notesFor(c){const notes=[];let rest=Math.max(0,Math.round(c||0));for(const n of NOTES)while(rest>=n){notes.push(n);rest-=n}return{notes,rest}}
 function validMail(s){return/^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[^\s@<>()[\]\\,;:".]{2,}$/.test(String(s==null?'':s).trim())}
+// Mail-Text nur aus einfachen Zeichen: Manche Mail-Programme (zum Beispiel Yahoo Mail auf Android)
+// lesen Umlaute und das €-Zeichen in Mail-Links falsch. Deshalb "Euro" statt "€" und "oe" statt "ö".
+function ascii(s){return String(s==null?'':s).replace(/€/g,'Euro').replace(/[äöüÄÖÜß]/g,c=>({'ä':'ae','ö':'oe','ü':'ue','Ä':'Ae','Ö':'Oe','Ü':'Ue','ß':'ss'})[c]).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').replace(/[^\x20-\x7e]/g,'').trim()}
 function mailLink(o){
-  const subject='Geld-Anfrage'+(o.name?' von '+o.name:'')+': '+euro(o.cents);
-  const lines=['Hallo,','','ich möchte bitte '+euro(o.cents)+' von meinem Spar-Geld haben.'];
-  if(o.note)lines.push('Wofür: '+o.note);
-  if(o.save!=null&&o.rest!=null)lines.push('',o.rest>=0?'Diesen Monat sind dann noch '+euro(o.rest)+' von '+euro(o.save)+' übrig.':'Damit habe ich diesen Monat '+euro(-o.rest)+' mehr angefragt als geplant.');
-  lines.push('','Viele Grüße');if(o.name)lines.push(o.name);
+  const e=c=>ascii(euro(c)),name=ascii(o.name),note=ascii(o.note);
+  const subject='Geld-Anfrage'+(name?' von '+name:'')+': '+e(o.cents);
+  const lines=['Hallo,','','ich brauche bitte '+e(o.cents)+' von meinem Spar-Geld.'];
+  if(note)lines.push('Grund: '+note);
+  if(o.save!=null&&o.rest!=null)lines.push('',o.rest>=0?'Danach habe ich diesen Monat noch '+e(o.rest)+' von '+e(o.save)+'.':'Damit habe ich diesen Monat '+e(-o.rest)+' mehr angefragt als geplant.');
+  lines.push('','Danke!');if(name)lines.push(name);
   return'mailto:'+encodeURIComponent(String(o.to||'').trim()).replace(/%40/g,'@')+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(lines.join('\r\n'));
 }
 function int(v,min,max,def){v=Math.round(Number(v));return isFinite(v)&&v>=min&&v<=max?v:def}
