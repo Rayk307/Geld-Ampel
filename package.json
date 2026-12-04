@@ -1,0 +1,12 @@
+{
+  "name": "geld-ampel",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Geld-Ampel: zeigt, ob im laufenden Monat noch Geld vom Spar-Geld angefragt werden kann.",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}

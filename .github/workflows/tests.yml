@@ -1,0 +1,20 @@
+# Startet die Tests bei jeder Änderung auf GitHub.
+# Ergebnis: grüner Haken (alles gut) oder rotes Kreuz beim Commit, Details im Reiter „Actions“.
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm test
