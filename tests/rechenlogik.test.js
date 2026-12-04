@@ -248,50 +248,61 @@ describe('Mail an die Betreuung', () => {
   test('Adresse, Betreff und Text sind fertig geschrieben', () => {
     const mail = lies(mailLink(anfrage));
     assert.equal(mail.an, 'betreuung@beispiel.de');
-    assert.equal(mail.betreff, 'Geld-Anfrage von Max Muster: 25 €');
+    assert.equal(mail.betreff, 'Geld-Anfrage von Max Muster: 25 Euro');
     assert.deepEqual(mail.zeilen, [
       'Hallo,',
       '',
-      'ich möchte bitte 25 € von meinem Spar-Geld haben.',
-      'Wofür: Kleidung',
+      'ich brauche bitte 25 Euro von meinem Spar-Geld.',
+      'Grund: Kleidung',
       '',
-      'Diesen Monat sind dann noch 60 € von 150 € übrig.',
+      'Danach habe ich diesen Monat noch 60 Euro von 150 Euro.',
       '',
-      'Viele Grüße',
+      'Danke!',
       'Max Muster',
     ]);
   });
 
-  test('ohne Name und ohne „Wofür“ fehlen nur diese Teile', () => {
+  test('nur einfache Zeichen im Link, sonst zeigt Yahoo Mail Zeichensalat', () => {
+    const link = mailLink({ ...anfrage, name: 'Jörg Müller-Weiß', note: 'Geschenk für Oma', cents: cent(1234.5), save: cent(2000), rest: cent(765.5) });
+    // %80 bis %FF wären Teile von Umlauten oder €-Zeichen.
+    assert.ok(!/%[89A-F][0-9A-F]/i.test(link), link);
+    assert.ok(/^[\x21-\x7e]+$/.test(link), 'nur einfache Zeichen');
+    const mail = lies(link);
+    assert.equal(mail.betreff, 'Geld-Anfrage von Joerg Mueller-Weiss: 1.234,50 Euro');
+    assert.ok(mail.zeilen.includes('Grund: Geschenk fuer Oma'));
+    assert.ok(mail.zeilen.includes('Danach habe ich diesen Monat noch 765,50 Euro von 2.000 Euro.'));
+  });
+
+  test('ohne Name und ohne Grund fehlen nur diese Teile', () => {
     const mail = lies(mailLink({ ...anfrage, name: '', note: '' }));
-    assert.equal(mail.betreff, 'Geld-Anfrage: 25 €');
-    assert.ok(!mail.zeilen.some((z) => z.startsWith('Wofür')));
-    assert.equal(mail.zeilen.at(-1), 'Viele Grüße');
+    assert.equal(mail.betreff, 'Geld-Anfrage: 25 Euro');
+    assert.ok(!mail.zeilen.some((z) => z.startsWith('Grund')));
+    assert.equal(mail.zeilen.at(-1), 'Danke!');
   });
 
   test('mehr angefragt als geplant steht in der Mail', () => {
     const mail = lies(mailLink({ ...anfrage, rest: cent(-10) }));
-    assert.ok(mail.zeilen.includes('Damit habe ich diesen Monat 10 € mehr angefragt als geplant.'));
+    assert.ok(mail.zeilen.includes('Damit habe ich diesen Monat 10 Euro mehr angefragt als geplant.'));
   });
 
-  test('genau alles angefragt: „noch 0 € übrig“, nicht „zu viel“', () => {
+  test('genau alles angefragt: „noch 0 Euro“, nicht „zu viel“', () => {
     const mail = lies(mailLink({ ...anfrage, rest: 0 }));
-    assert.ok(mail.zeilen.includes('Diesen Monat sind dann noch 0 € von 150 € übrig.'));
+    assert.ok(mail.zeilen.includes('Danach habe ich diesen Monat noch 0 Euro von 150 Euro.'));
     assert.ok(!mail.zeilen.some((z) => z.includes('mehr angefragt')));
   });
 
   test('ohne Spar-Geld steht kein Rest in der Mail', () => {
     const mail = lies(mailLink({ ...anfrage, save: null, rest: null }));
-    assert.ok(!mail.zeilen.some((z) => z.includes('übrig') || z.includes('geplant')));
+    assert.ok(!mail.zeilen.some((z) => z.includes('Danach') || z.includes('geplant')));
   });
 
-  test('Sonderzeichen stören den Link nicht', () => {
-    const link = mailLink({ ...anfrage, to: 'max+geld@web.de', name: 'Jörg & Co?', note: 'Kino #1 & Essen' });
+  test('Zeichen wie & ? # stören den Link nicht', () => {
+    const link = mailLink({ ...anfrage, to: 'max+geld@web.de', name: 'Max & Co?', note: 'Kino #1 & Essen' });
     assert.ok(!/\s/.test(link), 'keine Leerzeichen oder Zeilenumbrüche im Link');
     const mail = lies(link);
     assert.equal(mail.an, 'max+geld@web.de');
-    assert.equal(mail.betreff, 'Geld-Anfrage von Jörg & Co?: 25 €');
-    assert.ok(mail.zeilen.includes('Wofür: Kino #1 & Essen'));
+    assert.equal(mail.betreff, 'Geld-Anfrage von Max & Co?: 25 Euro');
+    assert.ok(mail.zeilen.includes('Grund: Kino #1 & Essen'));
   });
 });
 
