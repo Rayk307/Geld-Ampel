@@ -62,7 +62,7 @@ Die Rechenlogik steht in `index.html` zwischen `/*CORE-START*/` und `/*CORE-END*
 - `index.html`: die ganze App
 - `manifest.json`: Name, Farben und Icons für die Installation
 - `sw.js`: Offline-Speicher
-- `icons/`: App-Icons
+- `icons/`: App-Icons (`icon.svg` ist die Vorlage, daraus sind die PNG-Dateien gemacht)
 - `fonts/`: Schrift Lexend (SIL Open Font License, siehe `fonts/OFL.txt`)
 - `tests/`: Tests für Rechenlogik und Dateien
 - `package.json`: startet die Tests mit `npm test`
