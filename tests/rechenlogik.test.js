@@ -18,7 +18,7 @@ if (!block) throw new Error('In index.html fehlen die Marken /*CORE-START*/ und 
 const names = [...block[1].matchAll(/^(?:function|const)\s+(\w+)/gm)].map((m) => m[1]);
 const {
   NOTES, pad2, todayISO, keyOf, shiftKey, planFor, saveFor, requestedIn, lightFor,
-  euro, notesFor, validMail, mailLink, uid, blank, normalize,
+  euro, notesFor, validMail, mailLink, uid, blank, normalize, goalState,
 } = new Function(`${block[1]}\nreturn { ${names.join(', ')} };`)();
 
 const cent = (euro) => Math.round(euro * 100);
@@ -312,6 +312,7 @@ describe('Daten und Sicherung', () => {
     settings: { yellow: 60, red: 20, big: true, mail: 'betreuung@beispiel.de', name: 'Max Muster' },
     plans: [{ from: '2026-10', cents: 15000 }, { from: '2026-12', cents: 20000 }],
     requests: [{ id: 'a1', date: '2026-12-03', cents: 2500, note: 'Kleidung', t: 1796380000000 }],
+    goal: { cents: 30000, note: 'Handy', from: '2026-10', base: 0 },
   };
 
   test('eine gute Sicherung kommt genau so wieder heraus', () => {
@@ -319,7 +320,7 @@ describe('Daten und Sicherung', () => {
   });
 
   test('leerer Anfang', () => {
-    assert.deepEqual(blank(), { v: 2, settings: { yellow: 50, red: 25, big: false, mail: '', name: '' }, plans: [], requests: [] });
+    assert.deepEqual(blank(), { v: 2, settings: { yellow: 50, red: 25, big: false, mail: '', name: '' }, plans: [], requests: [], goal: null });
   });
 
   test('keine Sicherung: Fehler statt kaputter Daten', () => {
@@ -375,6 +376,49 @@ describe('Daten und Sicherung', () => {
   test('neue Kennungen sind verschieden', () => {
     const ids = new Set(Array.from({ length: 1000 }, uid));
     assert.equal(ids.size, 1000);
+  });
+});
+
+describe('Sparziel', () => {
+  const plans = [{ from: '2026-10', cents: cent(100) }];
+  const ziel = (mehr) => ({ cents: cent(200), note: 'Handy', from: '2026-10', base: 0, ...mehr });
+  const anfrage = (date, euro) => ({ id: date, date, cents: cent(euro), note: '' });
+
+  test('der laufende Monat zählt erst, wenn er vorbei ist', () => {
+    const reqs = [anfrage('2026-10-31', 40)];
+    const jetzt = goalState(ziel(), plans, reqs, '2026-10');
+    assert.deepEqual([jetzt.saved, jetzt.pct, jetzt.open], [0, 0, cent(60)]);
+    const danach = goalState(ziel(), plans, reqs, '2026-11');
+    assert.deepEqual([danach.saved, danach.pct, danach.rest], [cent(60), 30, cent(140)]);
+  });
+
+  test('mehrere Monate, auch über den Jahreswechsel und wenn die App lange zu war', () => {
+    const s = goalState(ziel(), plans, [anfrage('2026-11-05', 90), anfrage('2026-12-05', 80)], '2027-01');
+    assert.deepEqual(s.months, [{ key: '2026-10', cents: cent(100) }, { key: '2026-11', cents: cent(10) }, { key: '2026-12', cents: cent(20) }]);
+    assert.equal(s.saved, cent(130));
+  });
+
+  test('zu viel angefragt zieht nichts vom Ziel ab', () => {
+    assert.equal(goalState(ziel(), plans, [anfrage('2026-11-05', 150)], '2026-12').saved, cent(100));
+  });
+
+  test('Monate vor dem ersten Spar-Geld zählen nicht', () => {
+    assert.equal(goalState(ziel({ from: '2026-08' }), plans, [], '2026-11').saved, cent(100));
+    assert.equal(goalState(ziel(), [], [], '2026-12').saved, 0);
+  });
+
+  test('geschafft erst beim vollen Betrag, vorher nie 100 %', () => {
+    const fast = goalState(ziel({ base: cent(199.99) }), plans, [], '2026-10');
+    assert.deepEqual([fast.done, fast.pct], [false, 99]);
+    const ganz = goalState(ziel(), plans, [], '2026-12');
+    assert.deepEqual([ganz.done, ganz.pct, ganz.rest], [true, 100, 0]);
+  });
+
+  test('Sicherung behält das Sparziel, kaputte Angaben fallen weg', () => {
+    const laden = (goal) => normalize({ plans, requests: [], goal }).goal;
+    assert.deepEqual(laden(ziel({ base: 500 })), ziel({ base: 500 }));
+    assert.equal(laden(undefined), null, 'alte Daten ohne Sparziel');
+    for (const g of [{}, 'x', ziel({ from: '2026-13' }), ziel({ cents: 0 }), ziel({ cents: 'x' })]) assert.equal(laden(g), null);
   });
 });
 
