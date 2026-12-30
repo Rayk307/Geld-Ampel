@@ -69,6 +69,8 @@ button:disabled{cursor:default;opacity:.35}
 .link{border:0;background:none;padding:0;min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:3px;text-align:left}
 .btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;padding:0 18px;border-radius:16px;border:2px solid transparent;font-weight:700;font-size:1.125rem;line-height:1.2;text-align:center}
 .btn svg{width:26px;height:26px;flex:none}
+.get{margin-top:12px}
+.steps{margin:0;padding-left:1.5em;display:grid;gap:10px}
 .main{background:var(--btn);color:var(--btnInk)}
 .ghost{background:var(--bg);border-color:var(--line);color:var(--ink)}
 .danger{background:transparent;border-color:var(--line);color:var(--danger)}
@@ -229,6 +231,7 @@ input.bad{border-color:var(--danger)}
   </div>
   <main class="wrap pad">
     <button class="btn main" id="addBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></svg><span id="addLbl">Geld anfragen</span></button>
+    <button class="btn ghost get" id="getBtn" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>App herunterladen</button>
     <div id="listBox">
       <div class="lh"><h2 id="listTitle">Anfragen</h2><span id="listSum"></span></div>
       <ul class="list" id="list"></ul>
@@ -263,11 +266,7 @@ input.bad{border-color:var(--danger)}
       <h2>App aufs Handy holen</h2>
       <p class="sub" id="instTest" hidden>Das hier ist die Testversion in Claude. Installieren geht über die eigene Internet-Adresse der App.</p>
       <p class="sub" id="instDone" hidden>Die App ist auf diesem Handy installiert.</p>
-      <div id="instHow">
-        <button class="btn main" id="instBtn" type="button" hidden>Jetzt installieren</button>
-        <p><b>Android:</b> Im Browser oben rechts auf die 3 Punkte tippen. Dann „App installieren“.</p>
-        <p><b>iPhone:</b> In Safari auf das Teilen-Zeichen tippen. Dann „Zum Home-Bildschirm“.</p>
-      </div>
+      <button class="btn main" id="instBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>App herunterladen</button>
     </div>
     <div class="card">
       <h2>Daten sichern</h2>
@@ -285,7 +284,7 @@ input.bad{border-color:var(--danger)}
       <p class="sub">Löscht alles auf diesem Handy.</p>
       <button class="btn danger" id="resetBtn" type="button">Alles löschen</button>
     </div>
-    <p class="small">Geld-Ampel, Version 2.1</p>
+    <p class="small">Geld-Ampel, Version 2.2</p>
   </div>
 </section>
 
@@ -293,6 +292,16 @@ input.bad{border-color:var(--danger)}
   <button type="button" data-t="ampel" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="3"/><circle cx="12" cy="7" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="17" r="1.8"/></svg>Ampel</button>
   <button type="button" data-t="set" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17.4 7H20M4 17h2.6M11.4 17H20"/><circle cx="15.2" cy="7" r="2.2"/><circle cx="8.8" cy="17" r="2.2"/></svg>Einstellungen</button>
 </nav>
+
+<div class="ov" id="getOv" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="gT">
+    <div class="sh"><h2 id="gT" tabindex="-1" data-focus>App herunterladen</h2><button class="ib" type="button" data-close aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <p>So kommt die App auf dein Gerät:</p>
+    <ol class="steps" id="gSteps"></ol>
+    <p class="small" id="gHint"></p>
+    <button class="btn main" type="button" data-close>Verstanden</button>
+  </div>
+</div>
 
 <div class="ov" id="moneyOv" hidden>
   <form class="sheet" id="moneyForm" role="dialog" aria-modal="true" aria-labelledby="mT" novalidate>
@@ -406,7 +415,7 @@ const PAST={go:'Der Monat ist gut gelaufen.',wait:'Das Spar-Geld hat gereicht.',
 const FOR=[['Kleidung','👕'],['Freizeit','🎟️'],['Ausflug','🚌'],['Geschenk','🎁'],['Friseur','✂️'],['Haushalt','🏠']];
 const ICON=Object.fromEntries(FOR);
 const framed=(()=>{try{return window.self!==window.top}catch(e){return true}})();
-let S=null,view=curKey(),seenKey=curKey(),tab='ampel',saveT=0,toastT=0,lastFocus=null,installEvt=null,sayText='';
+let S=null,view=curKey(),seenKey=curKey(),tab='ampel',saveT=0,toastT=0,lastFocus=null,installEvt=null,installed=false,sayText='';
 let M={mode:'req',id:null,notes:[],rest:0,note:'',date:''};
 
 function load(){try{const t=localStorage.getItem(KEY);return t?normalize(JSON.parse(t)):null}catch(e){return null}}
@@ -421,6 +430,24 @@ function openOv(el){lastFocus=document.activeElement;$('#toast').hidden=true;cle
 function closeOv(el){el.hidden=true;if(!$$('.ov').some(o=>!o.hidden))document.body.classList.remove('lock');if(lastFocus&&document.contains(lastFocus)){try{lastFocus.focus()}catch(e){}}}
 function ask(title,text,ok,onOk){$('#askT').textContent=title;$('#askX').textContent=text;$('#askOk').textContent=ok;$('#askOk').onclick=()=>{closeOv($('#askOv'));onOk()};openOv($('#askOv'))}
 function openMail(url){const a=document.createElement('a');a.href=url;if(framed)a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}
+const GET={
+  ios:[['Tippe auf das Teilen-Zeichen: ein Viereck mit einem Pfeil nach oben.','Tippe auf „Zum Home-Bildschirm“.','Tippe auf „Hinzufügen“.'],'Findest du das nicht? Dann öffne diese Seite in Safari.'],
+  android:[['Tippe oben rechts auf die 3 Punkte.','Tippe auf „App installieren“ oder „Zum Startbildschirm hinzufügen“.','Tippe auf „Installieren“ oder „Hinzufügen“.'],'Findest du das nicht? Dann öffne diese Seite in Chrome. Vielleicht ist die App auch schon auf deinem Startbildschirm.'],
+  pc:[['Öffne diese Seite in Chrome oder Edge.','Klicke oben in der Adress-Zeile auf das Zeichen zum Installieren.','Klicke auf „Installieren“.'],'Für das Handy: Öffne diese Seite auf dem Handy und tippe dort auf „App herunterladen“.']
+};
+// iPads melden sich als Mac, haben aber einen Touch-Bildschirm.
+function device(){const u=navigator.userAgent;return /iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'ios':/Android/.test(u)?'android':'pc'}
+function isApp(){return installed||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true}
+function renderGet(){const app=isApp();$('#getBtn').hidden=framed||app;$('#instBtn').hidden=framed||app;$('#instDone').hidden=framed||!app;$('#instTest').hidden=!framed}
+async function getApp(){
+  const ev=installEvt;
+  // Der Browser erlaubt jede Nachfrage nur einmal. Danach zeigt der Knopf die Anleitung.
+  if(ev){installEvt=null;try{await ev.prompt();await ev.userChoice;return}catch(e){}}
+  const [steps,hint]=GET[device()];
+  $('#gSteps').innerHTML=steps.map(t=>'<li>'+esc(t)+'</li>').join('');
+  $('#gHint').textContent=hint;
+  openOv($('#getOv'));
+}
 function refresh(){if(tab==='ampel')renderAmpel();else renderSet()}
 
 function show(t){
@@ -461,6 +488,7 @@ function renderAmpel(){
   $('#listTitle').textContent='Anfragen im '+monthName(key);
   $('#listSum').textContent=list.length?'Zusammen '+euro(used):'';
   $('#list').innerHTML=list.length?list.map(r=>'<li><button class="row" type="button" data-id="'+esc(r.id)+'"><span class="e" aria-hidden="true">'+(ICON[r.note]||'💶')+'</span><span class="n">'+esc(r.note||'Geld')+'</span><span class="d">'+esc(dayLabel(r.date))+'</span><span class="a">'+esc(euro(r.cents))+'</span></button></li>').join(''):'<li class="empty">Noch keine Anfragen.</li>';
+  renderGet();
   themeColor(L.k);
 }
 
@@ -538,8 +566,7 @@ function renderSet(){
   mailCheck(true);
   renderRules();
   $('#big').checked=!!S.settings.big;
-  const standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
-  $('#instTest').hidden=!framed;$('#instDone').hidden=framed||!standalone;$('#instHow').hidden=framed||standalone;$('#instBtn').hidden=!installEvt;
+  renderGet();
   $('#bkSave').hidden=framed;
 }
 function mailCheck(strict){const v=S.settings.mail,bad=!!v&&!validMail(v);if(strict||!bad){$('#mail').classList.toggle('bad',bad);$('#mailErr').textContent=bad?'Bitte so schreiben: name@beispiel.de':''}}
@@ -604,9 +631,9 @@ $('#mail').addEventListener('change',()=>{saveNow();mailCheck(true)});
 $('#name').addEventListener('input',e=>{S.settings.name=e.target.value.trim().slice(0,40);saveSoon()});
 for(const b of $$('[data-step]'))b.addEventListener('click',()=>stepRule(b.dataset.step,Number(b.dataset.d)));
 $('#big').addEventListener('change',e=>{S.settings.big=e.target.checked;applyBig();saveNow()});
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(tab==='set')renderSet()});
-window.addEventListener('appinstalled',()=>{installEvt=null;if(tab==='set')renderSet();toast('Die App ist jetzt installiert.')});
-$('#instBtn').addEventListener('click',async()=>{if(!installEvt)return;installEvt.prompt();try{await installEvt.userChoice}catch(e){}installEvt=null;renderSet()});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;installed=false;renderGet()});
+window.addEventListener('appinstalled',()=>{installEvt=null;installed=true;renderGet();toast('Die App ist jetzt installiert.')});
+for(const b of [$('#getBtn'),$('#instBtn')])b.addEventListener('click',getApp);
 $('#bkSave').addEventListener('click',async()=>{
   const name='geld-ampel-sicherung-'+todayISO()+'.txt',txt=backupText();
   try{const file=new File([txt],name,{type:'text/plain'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Geld-Ampel Sicherung'});toast('Sicherung gespeichert.');return}}catch(e){if(e&&e.name==='AbortError')return}

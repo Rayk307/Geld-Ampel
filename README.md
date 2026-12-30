@@ -15,6 +15,10 @@ Eine kleine Web-App für Menschen mit rechtlicher Betreuung. Eine Ampel zeigt, o
 
 Adresse: https://rayk307.github.io/Geld-Ampel/
 
+Am einfachsten: Seite öffnen und auf **„App herunterladen“** tippen. Android fragt dann direkt, ob die App installiert werden soll. Geht das nicht direkt (zum Beispiel auf dem iPhone), zeigt der Knopf die Schritte für das eigene Gerät. In der installierten App ist der Knopf ausgeblendet.
+
+Von Hand geht es so:
+
 - **Android (Chrome):** Seite öffnen, oben rechts auf die 3 Punkte tippen, dann „App installieren“ oder „Zum Startbildschirm hinzufügen“ wählen.
 - **iPhone (Safari):** Seite öffnen, auf das Teilen-Zeichen tippen, dann „Zum Home-Bildschirm“ wählen.
 
@@ -58,7 +62,7 @@ Die Rechenlogik steht in `index.html` zwischen `/*CORE-START*/` und `/*CORE-END*
 - `index.html`: die ganze App
 - `manifest.json`: Name, Farben und Icons für die Installation
 - `sw.js`: Offline-Speicher
-- `icons/`: App-Icons
+- `icons/`: App-Icons (`icon.svg` ist die Vorlage, daraus sind die PNG-Dateien gemacht)
 - `fonts/`: Schrift Lexend (SIL Open Font License, siehe `fonts/OFL.txt`)
 - `tests/`: Tests für Rechenlogik und Dateien
 - `package.json`: startet die Tests mit `npm test`
