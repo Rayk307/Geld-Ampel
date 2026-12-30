@@ -9,6 +9,7 @@ Eine kleine Web-App für Menschen mit rechtlicher Betreuung. Eine Ampel zeigt, o
 - **Anfragen:** Jede Anfrage wird vom Spar-Geld des Monats abgezogen. Schon vor dem Speichern zeigt die App, welche Farbe die Ampel danach hat. „Wofür“ wählt man mit Bild-Knöpfen.
 - **Mail an die Betreuung:** Ist in den Einstellungen eine E-Mail-Adresse eingetragen, öffnet sich bei jeder Anfrage das Mail-Programm mit fertiger Mail: Betrag, wofür, was danach noch übrig ist. Man tippt nur noch auf Senden.
 - **Ampel:** Gelb, wenn nur noch 50 % oder weniger übrig sind. Rot ab 25 % Rest. Die Grenzen lassen sich in den Einstellungen ändern.
+- **Sparziel:** Im Tab „Sparziel“ trägt man ein, worauf man spart und wie viel es kostet. Ein Glas füllt sich mit Münzen und zeigt den Stand in Prozent. Was am Monatsende vom Spar-Geld übrig ist, zählt automatisch dazu. Gezählt wird ab dem Monat, in dem das Ziel eingetragen wurde. Heller im Glas: was im laufenden Monat noch übrig ist.
 - Leichte Sprache, große Schrift zum Einschalten, Knopf zum Vorlesen.
 
 ## Auf dem Handy installieren

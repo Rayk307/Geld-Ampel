@@ -21,9 +21,9 @@
    LAYOUT  phone: band with month, light beside status and sum, then one big button and the list; wider: same column centred at 640px */
 @font-face{font-family:"Lexend";src:url(fonts/lexend-latin-400-normal.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:"Lexend";src:url(fonts/lexend-latin-700-normal.woff2) format("woff2");font-weight:700;font-style:normal;font-display:swap}
-:root{color-scheme:light;--bg:#fff;--ink:#15181b;--muted:#59626b;--line:#dde2e6;--surface:#f2f4f5;--surface2:#e3e8eb;--btn:#22272b;--btnInk:#fff;--danger:#b3261e;--go:#1d8348;--wait:#f2b200;--stop:#c62a22;--off:#3a4047;--t1:clamp(2rem,1.4rem + 3vw,2.75rem)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e1012;--ink:#eef1f3;--muted:#a3adb6;--line:#2b3136;--surface:#171a1d;--surface2:#262b30;--btn:#eef1f3;--btnInk:#121417;--danger:#ff8f86;--go:#17703b;--wait:#e3a600;--stop:#ad261e;--off:#2a2f34}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#0e1012;--ink:#eef1f3;--muted:#a3adb6;--line:#2b3136;--surface:#171a1d;--surface2:#262b30;--btn:#eef1f3;--btnInk:#121417;--danger:#ff8f86;--go:#17703b;--wait:#e3a600;--stop:#ad261e;--off:#2a2f34}
+:root{color-scheme:light;--bg:#fff;--ink:#15181b;--muted:#59626b;--line:#dde2e6;--surface:#f2f4f5;--surface2:#e3e8eb;--btn:#22272b;--btnInk:#fff;--danger:#b3261e;--go:#1d8348;--wait:#f2b200;--stop:#c62a22;--off:#3a4047;--goal:#1f5a9e;--t1:clamp(2rem,1.4rem + 3vw,2.75rem)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e1012;--ink:#eef1f3;--muted:#a3adb6;--line:#2b3136;--surface:#171a1d;--surface2:#262b30;--btn:#eef1f3;--btnInk:#121417;--danger:#ff8f86;--go:#17703b;--wait:#e3a600;--stop:#ad261e;--off:#2a2f34;--goal:#1c4c84}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e1012;--ink:#eef1f3;--muted:#a3adb6;--line:#2b3136;--surface:#171a1d;--surface2:#262b30;--btn:#eef1f3;--btnInk:#121417;--danger:#ff8f86;--go:#17703b;--wait:#e3a600;--stop:#ad261e;--off:#2a2f34;--goal:#1c4c84}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%;font-size:100%}
@@ -41,6 +41,7 @@ button:disabled{cursor:default;opacity:.35}
 
 .band{background:var(--off);color:#fff;padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 26px max(16px,env(safe-area-inset-left,0px));transition:background-color .45s;--rule:rgba(255,255,255,.34);--track:rgba(255,255,255,.26);--chip:rgba(255,255,255,.17)}
 .band[data-k=go]{background:var(--go)}
+.band[data-k=goal]{background:var(--goal)}
 .band[data-k=stop]{background:var(--stop)}
 .band[data-k=wait]{background:var(--wait);color:#1b1600;--rule:rgba(0,0,0,.22);--track:rgba(0,0,0,.14);--chip:rgba(0,0,0,.09)}
 .band :focus-visible{outline-color:currentColor}
@@ -53,6 +54,13 @@ button:disabled{cursor:default;opacity:.35}
 .light{display:block;width:clamp(92px,27vw,136px);height:auto;overflow:visible}
 .lamp .lit{opacity:0;transition:opacity .45s}
 .lamp.on .lit{opacity:1}
+.jar{display:block;width:clamp(120px,38vw,180px);height:auto;overflow:visible}
+#jarFill,#jarNext{transition:transform .8s}
+.pct{white-space:nowrap;font-size:min(4.25rem,15vw);font-weight:700;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.gline{margin-top:10px;font-size:1.25rem;font-weight:700;line-height:1.3}
+.next{display:flex;gap:12px;align-items:center;margin:0 0 14px}
+.gap{flex:none;width:48px;height:48px}
+.next .e{flex:none;font-size:1.75rem;line-height:1}
 .strow{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .st{font-size:var(--t1);font-weight:700;line-height:1.05;letter-spacing:-.01em}
 .msg{margin-top:6px;line-height:1.4}
@@ -159,8 +167,8 @@ input.bad{border-color:var(--danger)}
 @media (min-width:600px){.ov{align-items:center;padding:24px}.sheet{border-radius:22px}}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:30;width:max-content;max-width:calc(100% - 32px);display:flex;align-items:center;gap:8px;padding:8px 8px 8px 16px;border-radius:14px;background:var(--btn);color:var(--btnInk);font-size:1rem;box-shadow:0 6px 18px rgba(0,0,0,.22)}
 .toast button{min-height:44px;padding:0 12px;border:0;background:transparent;color:inherit;font-weight:700;text-decoration:underline}
-.nav{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--bg);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
-.nav button{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:62px;border:0;background:none;color:var(--muted);font-weight:700;font-size:.9375rem;padding:0}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--bg);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:62px;border:0;background:none;color:var(--muted);font-weight:700;font-size:min(.9375rem,4.1vw);padding:0}
 .nav svg{width:26px;height:26px;padding:3px 16px;box-sizing:content-box;border-radius:16px}
 .nav [aria-current=page]{color:var(--ink)}
 .nav [aria-current=page] svg{background:var(--surface2)}
@@ -239,6 +247,42 @@ input.bad{border-color:var(--danger)}
   </main>
 </section>
 
+<section id="tab-ziel" class="tab" hidden>
+  <div class="band" id="gBand" data-k="goal">
+    <div class="wrap">
+      <div class="mrow"><span class="gap" aria-hidden="true"></span><h1 id="gName">Mein Sparziel</h1><button class="ib" id="gSay" type="button" aria-label="Vorlesen" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4z" fill="currentColor"/><path d="M16.5 8.8a4.5 4.5 0 0 1 0 6.4M19 6.3a8 8 0 0 1 0 11.4"/></svg></button></div>
+      <div class="hero">
+        <svg class="jar" viewBox="0 0 160 206" role="img" aria-labelledby="jarT">
+          <title id="jarT">Spar-Glas</title>
+          <defs>
+            <clipPath id="jc"><path d="M44 24h72v8c0 12 30 14 30 42v98a28 28 0 0 1-28 28H42a28 28 0 0 1-28-28V74c0-28 30-30 30-42z"/></clipPath>
+            <linearGradient id="jg" x2="1" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#f0a30a"/></linearGradient>
+            <pattern id="jp" width="32" height="28" patternUnits="userSpaceOnUse"><rect width="32" height="28" fill="#d98a00"/><g fill="url(#jg)" stroke="#a96300" stroke-width="1.5"><circle cx="0" cy="0" r="14.5"/><circle cx="32" cy="0" r="14.5"/><circle cx="16" cy="14" r="14.5"/><circle cx="0" cy="28" r="14.5"/><circle cx="32" cy="28" r="14.5"/></g></pattern>
+          </defs>
+          <path d="M44 24h72v8c0 12 30 14 30 42v98a28 28 0 0 1-28 28H42a28 28 0 0 1-28-28V74c0-28 30-30 30-42z" fill="#fff" opacity=".2"/>
+          <g clip-path="url(#jc)">
+            <g id="jarNext"><rect x="10" y="44" width="140" height="160" fill="#ffe27a" opacity=".42"/><path d="M10 45h140" stroke="#fff" stroke-width="2.5" stroke-dasharray="7 6"/></g>
+            <g id="jarFill"><rect x="10" y="44" width="140" height="160" fill="url(#jp)"/><path d="M10 45h140" stroke="#fff3b8" stroke-width="3"/></g>
+          </g>
+          <path d="M44 24h72v8c0 12 30 14 30 42v98a28 28 0 0 1-28 28H42a28 28 0 0 1-28-28V74c0-28 30-30 30-42z" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M28 82v70" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".6"/>
+          <rect x="36" y="6" width="88" height="20" rx="7" fill="#fff"/>
+        </svg>
+        <div class="info">
+          <p class="pct" id="gPct"></p>
+          <p class="gline" id="gLine"></p>
+          <p class="msg" id="gMsg"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="wrap pad">
+    <div class="card next" id="gNext"><span class="e" aria-hidden="true">🗓️</span><p id="gNextT"></p></div>
+    <button class="btn main" id="gBtn" type="button"></button>
+    <div id="gListBox"><div class="lh"><h2>Das kam dazu</h2></div><ul class="list" id="gList"></ul></div>
+  </div>
+</section>
+
 <section id="tab-set" class="tab" hidden>
   <div class="wrap pad top">
     <h1 class="title">Einstellungen</h1>
@@ -284,12 +328,13 @@ input.bad{border-color:var(--danger)}
       <p class="sub">Löscht alles auf diesem Handy.</p>
       <button class="btn danger" id="resetBtn" type="button">Alles löschen</button>
     </div>
-    <p class="small">Geld-Ampel, Version 2.2</p>
+    <p class="small">Geld-Ampel, Version 2.3</p>
   </div>
 </section>
 
 <nav class="nav" aria-label="Bereiche">
   <button type="button" data-t="ampel" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="3"/><circle cx="12" cy="7" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="17" r="1.8"/></svg>Ampel</button>
+  <button type="button" data-t="ziel" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 2.5h9M8.5 2.5v3C8.5 7 5 7.5 5 11v7.5a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3V11c0-3.5-3.5-4-3.5-5.5v-3M5 14h14"/></svg>Sparziel</button>
   <button type="button" data-t="set" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17.4 7H20M4 17h2.6M11.4 17H20"/><circle cx="15.2" cy="7" r="2.2"/><circle cx="8.8" cy="17" r="2.2"/></svg>Einstellungen</button>
 </nav>
 
@@ -383,8 +428,18 @@ function mailLink(o){
   return'mailto:'+encodeURIComponent(String(o.to||'').trim()).replace(/%40/g,'@')+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(lines.join('\r\n'));
 }
 function int(v,min,max,def){v=Math.round(Number(v));return isFinite(v)&&v>=min&&v<=max?v:def}
+// Sparziel: Was in einem fertigen Monat übrig blieb, zählt automatisch dazu. Es wird immer neu ausgerechnet
+// und nicht gespeichert. So stimmt es auch, wenn jemand eine alte Anfrage ändert oder die App lange zu war.
+// Monate vor dem ersten eingetragenen Spar-Geld zählen nicht. Zu viel Angefragtes zieht nichts vom Ziel ab.
+function leftIn(plans,reqs,key){return plans.some(p=>p.from<=key)?Math.max(0,saveFor(plans,key)-requestedIn(reqs,key)):0}
+function goalState(goal,plans,reqs,now){
+  const months=[];let saved=goal.base;
+  for(let k=goal.from,i=0;k<now&&i<1200;k=shiftKey(k,1),i++){const c=leftIn(plans,reqs,k);if(c){months.push({key:k,cents:c});saved+=c}}
+  const done=saved>=goal.cents;
+  return{saved,months,done,rest:Math.max(0,goal.cents-saved),pct:done?100:Math.floor(saved*100/goal.cents),open:leftIn(plans,reqs,now)};
+}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
-function blank(){return{v:2,settings:{yellow:50,red:25,big:false,mail:'',name:''},plans:[],requests:[]}}
+function blank(){return{v:2,settings:{yellow:50,red:25,big:false,mail:'',name:''},plans:[],requests:[],goal:null}}
 function normalize(o){
   if(!o||typeof o!=='object'||!Array.isArray(o.plans)||!Array.isArray(o.requests))throw new Error('bad');
   if(o.demo)return blank();
@@ -392,7 +447,9 @@ function normalize(o){
   let yellow=int(s.yellow,1,99,50),red=int(s.red,0,98,25);if(red>=yellow){yellow=50;red=25}
   const plans={};
   for(const p of o.plans)if(p&&/^\d{4}-\d{2}$/.test(p.from)&&typeof p.cents==='number')plans[p.from]={from:p.from,cents:int(p.cents,0,1e8,0)};
-  return{v:2,settings:{yellow,red,big:!!s.big,mail:txt(s.mail,120),name:txt(s.name,40)},
+  const g=o.goal,cents=g&&typeof g==='object'&&/^\d{4}-(0[1-9]|1[0-2])$/.test(g.from)?int(g.cents,1,1e8,0):0;
+  const goal=cents?{cents,note:txt(g.note,60),from:g.from,base:int(g.base,0,1e8,0)}:null;
+  return{v:2,goal,settings:{yellow,red,big:!!s.big,mail:txt(s.mail,120),name:txt(s.name,40)},
     plans:Object.keys(plans).sort().slice(-240).map(k=>plans[k]),
     requests:o.requests.filter(r=>r&&/^\d{4}-\d{2}-\d{2}$/.test(r.date)).slice(0,5000).map(r=>({id:String(r.id||uid()).slice(0,40),date:r.date,cents:int(r.cents,1,1e8,0),note:txt(r.note,60),t:int(r.t,0,1e15,0)})).filter(r=>r.cents>0)};
 }
@@ -413,6 +470,8 @@ const WORD={go:'Grün',wait:'Gelb',stop:'Rot',off:'Hallo!'};
 const NOW={go:'Du kannst Geld anfragen.',wait:'Frag nur, wenn es wichtig ist.',low:'Diesen Monat kein Geld mehr anfragen.',over:'Du hast mehr angefragt als geplant.',none:'Diesen Monat gibt es kein Spar-Geld.'};
 const PAST={go:'Der Monat ist gut gelaufen.',wait:'Das Spar-Geld hat gereicht.',low:'Das Spar-Geld war fast weg.',over:'Es wurde mehr angefragt als geplant.',none:'In diesem Monat gab es kein Spar-Geld.'};
 const FOR=[['Kleidung','👕'],['Freizeit','🎟️'],['Ausflug','🚌'],['Geschenk','🎁'],['Friseur','✂️'],['Haushalt','🏠']];
+const GOALS=[['Urlaub','🏖️'],['Handy','📱'],['Fernseher','📺'],['Fahrrad','🚲'],['Möbel','🛋️'],['Kleidung','👕'],['Spiele','🎮'],['Musik','🎧']];
+const GICON=Object.fromEntries(GOALS);
 const ICON=Object.fromEntries(FOR);
 const framed=(()=>{try{return window.self!==window.top}catch(e){return true}})();
 let S=null,view=curKey(),seenKey=curKey(),tab='ampel',saveT=0,toastT=0,lastFocus=null,installEvt=null,installed=false,sayText='';
@@ -424,7 +483,7 @@ function saveSoon(){clearTimeout(saveT);saveT=setTimeout(saveNow,300)}
 function applyBig(){document.documentElement.classList.toggle('big',!!S.settings.big)}
 function curSave(){return saveFor(S.plans,curKey())}
 function setSave(cents){const k=curKey(),p=planFor(S.plans,k);if(p&&p.from<=k&&p.cents===cents)return;if(p&&p.from===k)p.cents=cents;else S.plans.push({from:k,cents})}
-function themeColor(k){const m=$('meta[name=theme-color]');if(!m)return;const v=getComputedStyle(document.documentElement).getPropertyValue(tab==='ampel'&&k?'--'+k:'--bg').trim();if(v)m.setAttribute('content',v)}
+function themeColor(k){const m=$('meta[name=theme-color]');if(!m)return;const v=getComputedStyle(document.documentElement).getPropertyValue(tab!=='set'&&k?'--'+k:'--bg').trim();if(v)m.setAttribute('content',v)}
 function toast(msg,undo){const t=$('#toast'),b=$('#toastBtn');$('#toastMsg').textContent=msg;b.hidden=!undo;b.onclick=()=>{t.hidden=true;if(undo)undo()};t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},undo?7000:3200)}
 function openOv(el){lastFocus=document.activeElement;$('#toast').hidden=true;clearTimeout(toastT);el.hidden=false;document.body.classList.add('lock');const f=el.querySelector('[data-focus]')||el.querySelector('input,textarea,button');if(f)setTimeout(()=>{try{f.focus()}catch(e){}},40)}
 function closeOv(el){el.hidden=true;if(!$$('.ov').some(o=>!o.hidden))document.body.classList.remove('lock');if(lastFocus&&document.contains(lastFocus)){try{lastFocus.focus()}catch(e){}}}
@@ -448,13 +507,13 @@ async function getApp(){
   $('#gHint').textContent=hint;
   openOv($('#getOv'));
 }
-function refresh(){if(tab==='ampel')renderAmpel();else renderSet()}
+function refresh(){if(tab==='ampel')renderAmpel();else if(tab==='ziel')renderGoal();else renderSet()}
 
 function show(t){
   tab=t;
   for(const s of $$('.tab'))s.hidden=s.id!=='tab-'+t;
   for(const b of $$('.nav button'))b.setAttribute('aria-current',b.dataset.t===t?'page':'false');
-  if(t==='ampel')renderAmpel();else{renderSet();themeColor()}
+  refresh();if(t==='set')themeColor();
   window.scrollTo(0,0);
 }
 
@@ -492,18 +551,54 @@ function renderAmpel(){
   themeColor(L.k);
 }
 
+function renderGoal(){
+  const g=S.goal,L=g?goalState(g,S.plans,S.requests,curKey()):null,plan=S.plans.length>0;
+  const part=c=>g?Math.min(1,c/g.cents):0,down=p=>'translateY('+(1-p)*156+'px)';
+  $('#gBand').dataset.k=L&&L.done?'go':'goal';
+  $('#gName').textContent=g?(GICON[g.note]||'⭐')+' '+(g.note||'Mein Sparziel'):'Mein Sparziel';
+  $('#gPct').hidden=!g;$('#gPct').textContent=L?L.pct+' %':'';
+  $('#gLine').textContent=L?euro(L.saved)+' von '+euro(g.cents):'Worauf möchtest du sparen?';
+  $('#gMsg').textContent=!L?'Geld, das im Monat übrig bleibt, kommt hier hinein.':L.done?'Geschafft! 🎉':'Noch '+euro(L.rest)+'.';
+  $('#jarFill').style.transform=down(L?part(L.saved):0);$('#jarFill').style.opacity=L&&L.saved?1:0;
+  const open=L&&!L.done?L.open:0;
+  $('#jarNext').style.transform=down(L?part(L.saved+open):0);$('#jarNext').style.opacity=open?1:0;
+  $('#jarT').textContent=L?'Spar-Glas, zu '+L.pct+' Prozent voll':'Spar-Glas, leer';
+  $('#gNext').hidden=!L||L.done;
+  const next=!L||L.done?'':!plan?'Trag bei der Ampel noch dein Spar-Geld ein. Dann füllt sich das Glas.':open?'Diesen Monat sind noch '+euro(open)+' übrig. Was am Monats-Ende übrig ist, kommt automatisch dazu.':'Diesen Monat ist nichts mehr übrig. Nächsten Monat geht es weiter.';
+  $('#gNextT').textContent=next;
+  $('#gBtn').textContent=!g?'Sparziel eintragen':L.done?'Neues Sparziel':'Sparziel ändern';
+  $('#gBtn').className='btn '+(g&&!L.done?'ghost':'main');
+  const rows=L?L.months.map(m=>[monthLabel(m.key),m.cents]).reverse():[];
+  if(g&&g.base)rows.push(['Vom letzten Sparziel',g.base]);
+  $('#gListBox').hidden=!rows.length;
+  $('#gList').innerHTML=rows.map(([n,c])=>'<li class="row"><span class="e" aria-hidden="true">💰</span><span class="n">'+esc(n)+'</span><span class="a">+ '+esc(euro(c))+'</span></li>').join('');
+  sayText=(g?'Dein Sparziel'+(g.note?': '+g.note:'')+'. Du hast '+euro(L.saved)+' von '+euro(g.cents)+'. Das sind '+L.pct+' Prozent. '+(L.done?'Geschafft!':$('#gMsg').textContent+' '+next):$('#gLine').textContent+' '+$('#gMsg').textContent);
+  themeColor(L&&L.done?'go':'goal');
+}
+function commitGoal(sum){
+  const g=S.goal,now=curKey();
+  if(g&&!M.fresh){g.cents=sum;g.note=M.note}
+  else S.goal={cents:sum,note:M.note,from:now,base:g?Math.max(0,goalState(g,S.plans,S.requests,now).saved-g.cents):0};
+  saveNow();closeOv($('#moneyOv'));refresh();toast('Sparziel gespeichert.');
+}
+function delGoal(){const g=S.goal;S.goal=null;saveNow();closeOv($('#moneyOv'));refresh();toast('Sparziel gelöscht.',()=>{S.goal=g;saveNow();refresh()})}
+
 function total(){return M.notes.reduce((a,b)=>a+b,0)+M.rest}
+function chips(l){return l.map(([n,e])=>'<button class="chip" type="button" data-n="'+n+'" aria-pressed="false"><span aria-hidden="true">'+e+'</span>'+n+'</button>').join('')}
 function openMoney(mode,id){
   const r=mode==='req'&&id?S.requests.find(x=>x.id===id):null;
-  const n=notesFor(mode==='save'?(curSave()||0):r?r.cents:0);
-  M={mode,id:r?r.id:null,notes:n.notes,rest:n.rest,note:r?r.note:'',date:r?r.date:todayISO()};
+  const g=mode==='goal'?S.goal:null,fresh=!!g&&goalState(g,S.plans,S.requests,curKey()).done;
+  const n=notesFor(mode==='save'?(curSave()||0):g&&!fresh?g.cents:r?r.cents:0);
+  M={mode,id:r?r.id:null,notes:n.notes,rest:n.rest,fresh,note:r?r.note:g&&!fresh?g.note:'',date:r?r.date:todayISO()};
   $('#mErr').textContent='';
+  $('#mForL').textContent=mode==='goal'?'Wofür sparst du?':'Wofür?';
+  $('#mChips').innerHTML=chips(mode==='goal'?GOALS:FOR);
   renderMoney();
   openOv($('#moneyOv'));
 }
 function renderMoney(){
-  const req=M.mode==='req',edit=req&&!!M.id,sum=total(),mailOk=validMail(S.settings.mail);
-  $('#mT').textContent=req?(edit?'Anfrage ändern':'Geld anfragen'):'Spar-Geld im Monat';
+  const req=M.mode==='req',goal=M.mode==='goal',edit=req&&!!M.id,sum=total(),mailOk=validMail(S.settings.mail);
+  $('#mT').textContent=req?(edit?'Anfrage ändern':'Geld anfragen'):goal?'Wie viel möchtest du sparen?':'Spar-Geld im Monat';
   $('#mSum').textContent=euro(sum);
   $('#mClear').hidden=!sum;
   const pile=[];
@@ -513,18 +608,18 @@ function renderMoney(){
   for(const b of $$('#mNotes .bn'))b.disabled=sum+Number(b.dataset.c)>MAX;
   $('#pv').hidden=!req;
   if(req)preview(sum);
-  $('#mFor').hidden=!req;
+  $('#mFor').hidden=!req&&!goal;
   for(const c of $$('#mChips .chip'))c.setAttribute('aria-pressed',String(c.dataset.n===M.note));
   $('#mDateF').hidden=!edit;
   if(edit&&document.activeElement!==$('#mDate'))$('#mDate').value=M.date;
   $('#mFrom').hidden=req;
-  $('#mFrom').textContent=req?'':'Gilt ab '+monthLabel(curKey())+'.';
+  $('#mFrom').textContent=req?'':goal?'Was am Monats-Ende übrig ist, kommt automatisch dazu.':'Gilt ab '+monthLabel(curKey())+'.';
   $('#mOkL').textContent=req&&!edit?'Anfragen':'Speichern';
   $('#mOkI').style.display=req&&!edit&&mailOk?'':'none';
   $('#mMailTo').hidden=!req||edit;
   $('#mMailTo').innerHTML=mailOk?'Die Mail geht an '+esc(S.settings.mail.trim())+'.':'<button class="link" type="button" id="mSetup">Mail an die Betreuung einrichten</button>';
   $('#mMail').hidden=!(edit&&mailOk);
-  $('#mDel').hidden=!edit;
+  $('#mDel').hidden=!edit&&!(goal&&S.goal&&!M.fresh);$('#mDel').textContent=goal?'Sparziel löschen':'Anfrage löschen';
 }
 function preview(sum){
   const box=$('#pv'),out=$('#pvT');box.dataset.k='';
@@ -540,6 +635,7 @@ function linkFor(r){const key=keyOf(r.date),save=saveFor(S.plans,key);return mai
 function commit(withMail){
   const sum=total();
   if(!sum){$('#mErr').textContent='Tippe zuerst auf die Scheine.';return}
+  if(M.mode==='goal'){commitGoal(sum);return}
   if(M.mode==='save'){setSave(sum);saveNow();closeOv($('#moneyOv'));view=curKey();refresh();toast('Spar-Geld gespeichert.');return}
   if(!/^\d{4}-\d{2}-\d{2}$/.test(M.date)){$('#mErr').textContent='Bitte ein Datum wählen.';return}
   const isNew=!M.id;let r;
@@ -553,7 +649,7 @@ function commit(withMail){
 function delReq(){
   const i=S.requests.findIndex(x=>x.id===M.id);if(i<0)return;
   const r=S.requests.splice(i,1)[0];saveNow();closeOv($('#moneyOv'));renderAmpel();
-  toast('Anfrage gelöscht.',()=>{S.requests.push(r);saveNow();renderAmpel()});
+  toast('Anfrage gelöscht.',()=>{S.requests.push(r);saveNow();refresh()});
 }
 
 function renderSet(){
@@ -592,15 +688,14 @@ function importText(text,fromPaste){
   ask('Sicherung laden?','Die Daten auf diesem Handy werden durch die Sicherung ersetzt.','Ja, Sicherung laden',()=>{S=o;view=curKey();saveNow();applyBig();refresh();toast('Sicherung geladen.')});
 }
 
-$('#mChips').innerHTML=FOR.map(([n,e])=>'<button class="chip" type="button" data-n="'+n+'" aria-pressed="false"><span aria-hidden="true">'+e+'</span>'+n+'</button>').join('');
 for(const b of $$('.nav button'))b.addEventListener('click',()=>show(b.dataset.t));
 $('#prevM').addEventListener('click',()=>{view=shiftKey(view,-1);renderAmpel()});
 $('#nextM').addEventListener('click',()=>{view=shiftKey(view,1);renderAmpel()});
 $('#todayBtn').addEventListener('click',()=>{view=curKey();renderAmpel()});
 $('#addBtn').addEventListener('click',()=>openMoney(S.plans.length?'req':'save'));
 $('#list').addEventListener('click',e=>{const b=e.target.closest('.row');if(b)openMoney('req',b.dataset.id)});
-$('#sayBtn').hidden=!('speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined');
-$('#sayBtn').addEventListener('click',()=>{try{const s=window.speechSynthesis;s.cancel();const u=new SpeechSynthesisUtterance(sayText.replace(/\s+/g,' ').trim());u.lang='de-DE';u.rate=.92;const v=s.getVoices().find(x=>/^de([-_]|$)/i.test(x.lang));if(v)u.voice=v;s.speak(u)}catch(e){toast('Vorlesen klappt hier leider nicht.')}});
+for(const b of [$('#sayBtn'),$('#gSay')])b.hidden=!('speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined');
+for(const b of [$('#sayBtn'),$('#gSay')])b.addEventListener('click',()=>{try{const s=window.speechSynthesis;s.cancel();const u=new SpeechSynthesisUtterance(sayText.replace(/\s+/g,' ').trim());u.lang='de-DE';u.rate=.92;const v=s.getVoices().find(x=>/^de([-_]|$)/i.test(x.lang));if(v)u.voice=v;s.speak(u)}catch(e){toast('Vorlesen klappt hier leider nicht.')}});
 
 $('#mNotes').addEventListener('click',e=>{
   const b=e.target.closest('.bn');if(!b||b.disabled)return;
@@ -621,7 +716,8 @@ $('#mDate').addEventListener('change',()=>{M.date=$('#mDate').value;renderMoney(
 $('#mMailTo').addEventListener('click',e=>{if(e.target.closest('#mSetup')){closeOv($('#moneyOv'));show('set');setTimeout(()=>{try{$('#mail').focus()}catch(err){}},60)}});
 $('#moneyForm').addEventListener('submit',e=>{e.preventDefault();commit(false)});
 $('#mMail').addEventListener('click',()=>commit(true));
-$('#mDel').addEventListener('click',delReq);
+$('#mDel').addEventListener('click',()=>M.mode==='goal'?delGoal():delReq());
+$('#gBtn').addEventListener('click',()=>openMoney('goal'));
 for(const o of $$('.ov'))o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-close]'))closeOv(o)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const o=$$('.ov').reverse().find(x=>!x.hidden);if(o)closeOv(o)}});
 
@@ -644,8 +740,8 @@ $('#bkLoad').addEventListener('click',()=>$('#bkFile').click());
 $('#bkFile').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;try{importText(await f.text(),false)}catch(err){toast('Die Datei konnte nicht gelesen werden.')}});
 $('#bkPaste').addEventListener('click',()=>{$('#pasteIn').value='';$('#pasteErr').textContent='';openOv($('#pasteOv'))});
 $('#pasteOk').addEventListener('click',()=>importText($('#pasteIn').value,true));
-$('#resetBtn').addEventListener('click',()=>ask('Alles löschen?','Spar-Geld, Anfragen und Einstellungen sind dann weg. Das kann man nicht rückgängig machen.','Ja, alles löschen',()=>{S=blank();view=curKey();saveNow();applyBig();show('ampel');toast('Alles gelöscht.')}));
-document.addEventListener('visibilitychange',()=>{if(document.hidden){saveNow();return}const k=curKey();if(k!==seenKey){if(view===seenKey)view=k;seenKey=k}if(tab==='ampel')renderAmpel()});
+$('#resetBtn').addEventListener('click',()=>ask('Alles löschen?','Spar-Geld, Sparziel, Anfragen und Einstellungen sind dann weg. Das kann man nicht rückgängig machen.','Ja, alles löschen',()=>{S=blank();view=curKey();saveNow();applyBig();show('ampel');toast('Alles gelöscht.')}));
+document.addEventListener('visibilitychange',()=>{if(document.hidden){saveNow();return}const k=curKey();if(k!==seenKey){if(view===seenKey)view=k;seenKey=k}if(tab!=='set')refresh()});
 window.addEventListener('pagehide',saveNow);
 window.addEventListener('storage',e=>{if(e.key!==KEY||!e.newValue)return;try{S=normalize(JSON.parse(e.newValue));applyBig();refresh()}catch(err){}});
 
